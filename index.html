@@ -540,6 +540,38 @@
       }<rect x="274" y="8" width="58" height="58" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 2"/><text x="303" y="45" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
     }
 
+    function renderIQCompareTables12() {
+      const leftRows = [
+        ['INV-20481', 'Rp1.245.000'],
+        ['INV-30917', 'Rp875.500'],
+        ['INV-11206', 'Rp2.310.000'],
+        ['INV-48853', 'Rp640.250'],
+        ['INV-57702', 'Rp3.008.000'],
+        ['INV-66419', 'Rp912.700']
+      ];
+      const rightRows = [
+        ['INV-20481', 'Rp1.245.000'],
+        ['INV-30971', 'Rp875.500'],
+        ['INV-11206', 'Rp2.301.000'],
+        ['INV-48853', 'Rp640.250'],
+        ['INV-57702', 'Rp3.080.000'],
+        ['INV-66419', 'Rp912.700']
+      ];
+      const makeTbl = (title, rows) => `
+        <div class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+          <div class="bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 border-b">${title}</div>
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr><th class="p-2 border-b text-left">No. Invoice</th><th class="p-2 border-b text-right">Nominal</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map((r,i)=>`<tr class="${i%2?'bg-slate-50/50':''}"><td class="p-2 border-b font-mono">${r[0]}</td><td class="p-2 border-b text-right font-mono">${r[1]}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-3">${makeTbl('Tabel Kiri (Data A)', leftRows)}${makeTbl('Tabel Kanan (Data B)', rightRows)}</div>`;
+    }
+
     function renderIQMirror16() {
       return `<div class="my-3 flex justify-center"><svg viewBox="0 0 260 110" class="w-full max-w-sm bg-white border rounded-lg p-2"><rect x="10" y="10" width="90" height="90" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><polygon points="26,24 44,24 35,42" fill="#0f172a"/><line x1="25" y1="82" x2="84" y2="26" stroke="#0f172a" stroke-width="2.5"/><circle cx="35" cy="78" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><line x1="130" y1="6" x2="130" y2="104" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/><rect x="160" y="10" width="90" height="90" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 2"/><text x="205" y="64" text-anchor="middle" font-size="26" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
     }
@@ -588,6 +620,7 @@
     const iqItemVisuals = {
       3: renderIQMatrix3(),
       9: renderIQArrowSeq9(),
+      12: renderIQCompareTables12(),
       16: renderIQMirror16(),
       19: renderIQTable19(),
       20: renderIQTable19(),
@@ -625,16 +658,38 @@
     };
 
     function svgFace(mode, accent) {
-      const mouth = mode === 'neutral' ? 'M38,66 L62,66'
-        : mode === 'sad' ? 'M38,71 Q50,60 62,71'
-        : mode === 'surprised' ? 'OPEN'
-        : 'M37,65 Q50,74 63,65';
-      const brow = mode === 'angry' ? '<line x1="33" y1="36" x2="45" y2="42" stroke="#0f172a" stroke-width="2.5"/><line x1="67" y1="36" x2="55" y2="42" stroke="#0f172a" stroke-width="2.5"/>'
-        : '<line x1="34" y1="38" x2="45" y2="38" stroke="#0f172a" stroke-width="2"/><line x1="55" y1="38" x2="66" y2="38" stroke="#0f172a" stroke-width="2"/>';
-      const mouthSvg = mouth === 'OPEN'
-        ? '<ellipse cx="50" cy="68" rx="6" ry="8" fill="#7f1d1d" stroke="#0f172a" stroke-width="2"/>'
-        : `<path d="${mouth}" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>`;
-      return `<svg viewBox="0 0 100 105" class="w-24 h-24 mx-auto"><rect x="16" y="80" width="68" height="22" rx="10" fill="${accent}" stroke="#0f172a" stroke-width="2"/><ellipse cx="50" cy="50" rx="28" ry="33" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>${brow}<circle cx="40" cy="47" r="3.5" fill="#0f172a"/><circle cx="60" cy="47" r="3.5" fill="#0f172a"/>${mouthSvg}</svg>`;
+      const ink = '#1e293b';
+      const skin = '#fde68a';
+      const brow = mode === 'angry'
+        ? `<path d="M29,34 L46,44 M71,34 L54,44" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`
+        : mode === 'sad'
+        ? `<path d="M31,42 Q39,34 46,38 M69,42 Q61,34 54,38" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+        : mode === 'surprised'
+        ? `<path d="M32,33 Q39,28 46,33 M54,33 Q61,28 68,33" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+        : `<path d="M33,38 L45,38 M55,38 L67,38" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
+      const eyes = mode === 'angry'
+        ? `<circle cx="39.5" cy="48.5" r="3.4" fill="${ink}"/><circle cx="60.5" cy="48.5" r="3.4" fill="${ink}"/>`
+        : `<circle cx="39.5" cy="47.5" r="3.6" fill="${ink}"/><circle cx="60.5" cy="47.5" r="3.6" fill="${ink}"/>`;
+      const mouth = mode === 'neutral'
+        ? `<line x1="38" y1="67" x2="62" y2="67" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`
+        : mode === 'sad'
+        ? `<path d="M38,72 Q50,61 62,72" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`
+        : mode === 'angry'
+        ? `<path d="M38,72 Q50,64 62,72" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
+        : mode === 'surprised'
+        ? `<ellipse cx="50" cy="69" rx="6.5" ry="8.5" fill="#991b1b" stroke="${ink}" stroke-width="2.2"/>`
+        : `<path d="M36,64 Q50,76 64,64" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+      const cheeks = mode === 'smile'
+        ? `<circle cx="31" cy="56" r="4" fill="#fca5a5" opacity="0.55"/><circle cx="69" cy="56" r="4" fill="#fca5a5" opacity="0.55"/>`
+        : '';
+      return `<svg viewBox="0 0 100 106" class="w-24 h-24 mx-auto">
+        <path d="M18,100 C18,81 31,75 50,75 C69,75 82,81 82,100 Z" fill="${accent}" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="49" rx="28" ry="32" fill="${skin}" stroke="${ink}" stroke-width="2.8"/>
+        ${cheeks}
+        ${brow}
+        ${eyes}
+        ${mouth}
+      </svg>`;
     }
 
     function renderFacePair(leftLabel, rightLabel, mode) {
@@ -761,7 +816,7 @@
     };
 
     const eqPrompts = {
-      1:'SENANG',2:'CEMAS',3:'MARAH',4:'TERTARIK PADA PRODUK',5:'SUNGKAN MENOLAK LANGSUNG',6:'KESAL',
+      1:'SENANG',2:'CEMAS',3:'MARAH',4:'TERTARIK PADA PRODUK',5:'SUNGKAN MENOLAK LANGSUNG',6:'',
       7:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',8:'GEMBIRA',9:'MEREMEHKAN',10:'TERKEJUT',
       11:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
       12:'YAKIN TARGET TERCAPAI',13:'RAGU',14:'TAKUT',15:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',
@@ -810,7 +865,7 @@
       { q: 'Gambar apa yang seharusnya menggantikan tanda tanya?', opts: { A:'↓ (solid)', B:'↓ (outline)', C:'↙ (solid)', D:'← (outline)', E:'→ (solid)' } },
       { q: 'Perbandingan penjualan Tim A dan Tim B adalah 3 : 5. Jika total penjualan kedua tim 640 karton, berapa selisih penjualan kedua tim?', opts: { A:'120', B:'160', C:'200', D:'240', E:'320' } },
       { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata EKSPANSI.', opts: { A:'perluasan', B:'investasi', C:'distribusi', D:'pertumbuhan', E:'kontraksi' } },
-      { q: 'Berapa pasang data di bawah ini yang PERSIS SAMA? (INV-20481·Rp1.245.000; INV-30917·Rp875.500 vs INV-30971·Rp875.500; INV-11206·Rp2.310.000 vs INV-11206·Rp2.301.000; INV-48853·Rp640.250; INV-57702·Rp3.008.000 vs INV-57702·Rp3.080.000; INV-66419·Rp912.700)', opts: { A:'2', B:'3', C:'4', D:'5', E:'6' } },
+      { q: 'Berapa pasang data di bawah ini yang PERSIS SAMA?', opts: { A:'2', B:'3', C:'4', D:'5', E:'6' } },
       { q: 'Huruf apa yang seharusnya menggantikan tanda tanya? [ B | E | I | N | ? ]', opts: { A:'R', B:'S', C:'T', D:'U', E:'V' } },
       { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Meskipun proposalnya terlihat __________, para direktur tetap __________ karena biaya pelaksanaannya terlalu besar.', opts: { A:'menarik ... menolaknya', B:'buruk ... menyetujuinya', C:'mahal ... menerimanya', D:'sederhana ... memujinya', E:'rumit ... menolaknya' } },
       { q: 'Jika target tercapai, tim mendapat bonus. Tim tidak mendapat bonus. Kesimpulan: Target tidak tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
@@ -890,10 +945,11 @@
           }
           const isPG = !!eqPGOptions[num];
           const labels = eqScaleLabels[getEQScaleType(num)];
+          const promptText = eqPrompts[num] || '';
           const opts = isPG
             ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">` + Object.entries(eqPGOptions[num]).map(([k,v]) => `<label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold text-sm">${k}.</span><span class="text-sm">${v}</span></label>`).join('') + `</div>`
             : `<div class="grid grid-cols-5 gap-2.5">` + [1,2,3,4,5].map(k => `<label class="eq-scale-tile"><input type="radio" name="ans_${num}" value="${k}" class="mb-1"><span class="eq-num font-bold text-sm text-slate-800">${k}</span><span class="text-[11px] text-slate-500 text-center leading-tight">${labels[k]}</span></label>`).join('') + `</div>`;
-          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200"><div class="text-sm font-bold text-emerald-700 mb-1.5">Nomor ${num} / 62</div>${eqItemVisuals[num] || ''}<p class="font-semibold text-slate-900 mb-3">${eqPrompts[num] || ''}</p>${opts}</div>`;
+          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200"><div class="text-sm font-bold text-emerald-700 mb-1.5">Nomor ${num} / 62</div>${eqItemVisuals[num] || ''}${promptText ? `<p class="font-semibold text-slate-900 mb-3">${promptText}</p>` : ''}${opts}</div>`;
         }
       }
 
