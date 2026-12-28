@@ -14,7 +14,7 @@
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
-      padding: 18px 20px 18px 54px;
+      padding: 18px 20px 18px 58px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .eq-group-badge {
@@ -25,12 +25,43 @@
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
-      padding: 6px 8px;
+      padding: 6px 9px;
       border-top-right-radius: 8px;
       border-bottom-right-radius: 8px;
       line-height: 1.1;
       text-align: center;
-      min-width: 34px;
+      min-width: 42px;
+    }
+    .eq-table-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .eq-matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .eq-matrix-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      font-size: 11px;
+      line-height: 1.25;
+      padding: 10px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      width: 68px;
+    }
+    .eq-matrix-table th:first-child { text-align: left; width: auto; padding-left: 16px; }
+    .eq-matrix-table td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .eq-matrix-table td:first-child { text-align: left; padding-left: 16px; color: #0f172a; }
+    .eq-matrix-table tr:last-child td { border-bottom: none; }
+    .eq-matrix-table input[type="radio"] {
+      width: 16px; height: 16px; accent-color: #0b3b66; cursor: pointer;
     }
     .eq-scale-tile {
       display: flex;
@@ -573,7 +604,17 @@
     }
 
     function renderIQMirror16() {
-      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 260 110" class="w-full max-w-sm bg-white border rounded-lg p-2"><rect x="10" y="10" width="90" height="90" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><polygon points="26,24 44,24 35,42" fill="#0f172a"/><line x1="25" y1="82" x2="84" y2="26" stroke="#0f172a" stroke-width="2.5"/><circle cx="35" cy="78" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><line x1="130" y1="6" x2="130" y2="104" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/><rect x="160" y="10" width="90" height="90" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 2"/><text x="205" y="64" text-anchor="middle" font-size="26" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 280 122" class="w-full max-w-sm bg-white border rounded-lg p-2">
+        <rect x="12" y="18" width="94" height="94" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+        <polygon points="30,31 48,31 39,47" fill="#0f172a"/>
+        <line x1="41" y1="81" x2="85" y2="37" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="36" cy="86" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+        <circle cx="80" cy="89" r="5" fill="#0f172a"/>
+        <line x1="138" y1="14" x2="138" y2="114" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <text x="138" y="10" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">cermin</text>
+        <rect x="170" y="18" width="94" height="94" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="217" y="75" text-anchor="middle" font-size="30" font-weight="bold" fill="#2563eb">?</text>
+      </svg></div>`;
     }
 
     function renderIQTable19() {
@@ -590,12 +631,63 @@
       return `<div class="my-3 flex justify-center"><svg viewBox="0 0 220 140" class="w-full max-w-xs bg-white border rounded-lg p-2"><polygon points="110,12 20,126 200,126" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><line x1="110" y1="12" x2="110" y2="126" stroke="#0f172a" stroke-width="2"/><line x1="65" y1="69" x2="155" y2="69" stroke="#0f172a" stroke-width="2"/></svg></div>`;
     }
 
+    function renderIQSeq27() {
+      const vals = ['5','10','8','16','14','28','?'];
+      return `<div class="my-3 flex flex-wrap justify-center gap-2">${
+        vals.map(v=>`<div class="w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-base ${v==='?'?'bg-slate-200 border-slate-400 text-slate-700':'bg-white border-slate-300 text-slate-900'}">${v}</div>`).join('')
+      }</div>`;
+    }
+
+    function renderBlockShapeSVG(cells, label) {
+      const rects = cells.map(([x,y]) => `<rect x="${x*18+14}" y="${y*18+10}" width="18" height="18" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>`).join('');
+      return `<div class="flex flex-col items-center gap-1"><svg viewBox="0 0 84 82" class="w-16 h-16 bg-white border rounded p-1">${rects}</svg>${label?`<span class="text-[11px] font-bold text-slate-700">${label}</span>`:''}</div>`;
+    }
+
     function renderIQRotation28() {
-      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 150 110" class="w-full max-w-[180px] bg-white border rounded-lg p-2"><rect x="15" y="12" width="120" height="86" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/><polygon points="35,28 85,28 35,78" fill="#0f172a"/><circle cx="105" cy="72" r="14" fill="#2563eb"/></svg></div>`;
+      const base = [[1,0],[0,1],[1,1],[2,1],[1,2]];
+      const rot90 = [[1,0],[1,1],[2,1],[0,2],[1,2]];
+      const rot180 = [[1,0],[0,1],[1,1],[2,1],[1,2]];
+      const mirror = [[1,0],[0,1],[1,1],[1,2],[2,2]];
+      const rot270 = [[0,1],[1,1],[2,1],[1,2],[1,0]];
+      const optDefs = [
+        {k:'A', cells:mirror},
+        {k:'B', cells:rot90},
+        {k:'C', cells:base},
+        {k:'D', cells:rot270},
+        {k:'E', cells:rot180}
+      ];
+      return `<div class="my-3 space-y-2">
+        <div class="flex items-center gap-3">${renderBlockShapeSVG(base, 'Soal')}</div>
+        <div class="grid grid-cols-5 gap-2">${optDefs.map(o=>`<div class="border rounded-lg p-1.5 bg-slate-50 flex justify-center">${renderBlockShapeSVG(o.cells, o.k)}</div>`).join('')}</div>
+      </div>`;
     }
 
     function renderIQPaper34() {
-      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 320 90" class="w-full max-w-md bg-white border rounded-lg p-2"><rect x="12" y="12" width="66" height="66" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M45,22 L45,68 M36,59 L45,68 L54,59" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="102" y="12" width="66" height="66" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><path d="M158,45 L114,45 M123,36 L114,45 L123,54" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="192" y="12" width="33" height="66" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/><circle cx="215" cy="66" r="4.5" fill="#ef4444"/><rect x="248" y="12" width="60" height="66" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 2"/><text x="278" y="53" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
+      return `<div class="my-3 bg-white border rounded-lg p-3 space-y-3">
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="border rounded p-2">
+            <svg viewBox="0 0 90 90" class="w-16 h-16 mx-auto"><rect x="15" y="12" width="60" height="66" fill="#fff" stroke="#0f172a" stroke-width="2"/><line x1="45" y1="12" x2="45" y2="78" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M52,45 L70,45 M65,40 L70,45 L65,50" fill="none" stroke="#0f172a" stroke-width="1.8"/></svg>
+            <div class="mt-1 text-slate-600">1. Lipat kiri ke kanan</div>
+          </div>
+          <div class="border rounded p-2">
+            <svg viewBox="0 0 90 90" class="w-16 h-16 mx-auto"><rect x="28" y="12" width="34" height="66" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><line x1="28" y1="45" x2="62" y2="45" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M72,22 L72,66 M67,61 L72,66 L77,61" fill="none" stroke="#0f172a" stroke-width="1.8"/></svg>
+            <div class="mt-1 text-slate-600">2. Lipat atas ke bawah</div>
+          </div>
+          <div class="border rounded p-2">
+            <svg viewBox="0 0 90 90" class="w-16 h-16 mx-auto"><rect x="28" y="45" width="34" height="33" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/><circle cx="53" cy="69" r="4.5" fill="#0f172a"/></svg>
+            <div class="mt-1 text-slate-600">3. Dilubangi kanan bawah</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-5 gap-2">${
+          [
+            {k:'A',dots:[[20,20],[70,20],[20,70],[70,70]]},
+            {k:'B',dots:[[35,35],[55,35],[35,55],[55,55]]},
+            {k:'C',dots:[[20,70],[70,70]]},
+            {k:'D',dots:[[70,20],[70,70]]},
+            {k:'E',dots:[[20,20],[45,20],[70,20],[20,70],[45,70],[70,70]]}
+          ].map(o=>`<div class="border rounded p-1.5 text-center"><svg viewBox="0 0 90 90" class="w-14 h-14 mx-auto"><rect x="8" y="8" width="74" height="74" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><line x1="45" y1="8" x2="45" y2="82" stroke="#94a3b8" stroke-dasharray="3 3"/><line x1="8" y1="45" x2="82" y2="45" stroke="#94a3b8" stroke-dasharray="3 3"/>${o.dots.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="4.5" fill="#0f172a"/>`).join('')}</svg><div class="text-[11px] font-bold mt-1">${o.k}</div></div>`).join('')
+        }</div>
+      </div>`;
     }
 
     function renderIQGears38() {
@@ -604,17 +696,31 @@
     }
 
     function renderIQMirror43() {
-      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 360 80" class="w-full max-w-md bg-white border rounded-lg p-2">${
-        ['A','B','C','D','E'].map((lbl,i)=>{
-          const x = 12+i*68, mirror = i===2;
-          return `<rect x="${x}" y="8" width="60" height="62" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(${x+30},36) scale(${mirror?-1:1},1)"><path d="M-14,12 L0,-16 L14,12 L4,12 L4,20 L-4,20 L-4,12 Z" fill="#0f172a"/></g><text x="${x+10}" y="22" font-size="10" font-weight="bold" fill="#475569">${lbl}</text>`;
-        }).join('')
-      }</svg></div>`;
+      const shapes = [
+        {k:'A',cells:[[1,1],[0,2],[1,2],[2,2],[3,2]]},
+        {k:'B',cells:[[0,0],[0,1],[1,1],[0,2],[0,3]]},
+        {k:'C',cells:[[0,1],[1,1],[2,1],[2,2],[3,1]]},
+        {k:'D',cells:[[0,0],[0,1],[1,2],[0,2],[0,3]]},
+        {k:'E',cells:[[1,0],[1,1],[0,2],[1,2],[1,3]]}
+      ];
+      return `<div class="my-3 grid grid-cols-5 gap-2">${
+        shapes.map(s=>`<div class="border rounded-lg p-1.5 bg-white flex justify-center">${renderBlockShapeSVG(s.cells, s.k)}</div>`).join('')
+      }</div>`;
     }
 
     function renderIQCubeNet47() {
-      const box = (x,y,t) => `<rect x="${x}" y="${y}" width="26" height="26" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.5"/><text x="${x+13}" y="${y+17}" text-anchor="middle" font-size="11" font-weight="bold">${t}</text>`;
-      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 180 105" class="w-full max-w-[220px] bg-white border rounded-lg p-2">${box(48,10,'1')}${box(22,36,'2')}${box(48,36,'3')}${box(74,36,'4')}${box(100,36,'5')}${box(48,62,'6')}</svg></div>`;
+      const nets = [
+        {k:'A',boxes:[[1,0],[2,0],[1,1],[2,1],[1,2],[2,2]]},
+        {k:'B',boxes:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]]},
+        {k:'C',boxes:[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]]},
+        {k:'D',boxes:[[0,0],[0,1],[1,1],[2,1],[3,0],[3,1]]},
+        {k:'E',boxes:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]]}
+      ];
+      return `<div class="my-3 grid grid-cols-5 gap-2">${
+        nets.map(n=>`<div class="border rounded-lg p-1.5 bg-white text-center"><svg viewBox="0 0 92 72" class="w-16 h-12 mx-auto">${
+          n.boxes.map(b=>`<rect x="${b[0]*18+10}" y="${b[1]*18+8}" width="18" height="18" fill="#dbeafe" stroke="#0f172a" stroke-width="1.3"/>`).join('')
+        }</svg><div class="text-[11px] font-bold mt-1">${n.k}</div></div>`).join('')
+      }</div>`;
     }
 
     const iqItemVisuals = {
@@ -625,6 +731,7 @@
       19: renderIQTable19(),
       20: renderIQTable19(),
       23: renderIQTriangles23(),
+      27: renderIQSeq27(),
       28: renderIQRotation28(),
       34: renderIQPaper34(),
       38: renderIQGears38(),
@@ -649,58 +756,282 @@
       }
     };
 
-    /* ==================== EQ VISUALS (PERSIS FOTO) ==================== */
+    /* ==================== EQ VISUALS (PERSIS 10 HALAMAN BUKU SOAL) ==================== */
     const eqSectionBanners = {
-      1: { part: 'BAGIAN 1 • MENGENALI EMOSI', note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat. Perhatikan detail kecil: banyak orang menyembunyikan perasaannya.' },
-      21: { part: 'BAGIAN 2 • MENGGUNAKAN EMOSI', note: 'Bagian ini menanyakan emosi yang sesuai dengan sensasi tubuh dan grafik perasaan, seberapa membantu suatu suasana hati untuk sebuah tugas, dan apa yang sebaiknya dilakukan setelah suasana hati berubah.' },
-      33: { part: 'BAGIAN 3 • MEMAHAMI EMOSI', note: 'Bagian ini menanyakan penyebab emosi, bagaimana emosi berubah dan bercampur, serta urutan emosi.' },
-      43: { part: 'BAGIAN 4 • MENGELOLA EMOSI', note: 'Beri nilai 1–5 untuk SETIAP tindakan sesuai efektivitasnya mencapai tujuan.' }
+      1: {
+        part: 'BAGIAN 1 • MENGENALI EMOSI',
+        note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat. Perhatikan detail kecil: banyak orang menyembunyikan perasaannya.'
+      },
+      43: {
+        part: 'BAGIAN 4 • MENGELOLA EMOSI',
+        note: 'Setiap situasi memiliki empat tindakan. Beri nilai 1–5 untuk SETIAP tindakan sesuai seberapa efektif tindakan itu untuk mencapai tujuan yang disebutkan. Beberapa tindakan bisa sama-sama efektif.'
+      }
     };
 
-    function svgFace(mode, accent) {
+    function svgPortrait(variant) {
       const ink = '#1e293b';
-      const skin = '#fde68a';
-      const brow = mode === 'angry'
-        ? `<path d="M29,34 L46,44 M71,34 L54,44" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`
-        : mode === 'sad'
-        ? `<path d="M31,42 Q39,34 46,38 M69,42 Q61,34 54,38" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-        : mode === 'surprised'
-        ? `<path d="M32,33 Q39,28 46,33 M54,33 Q61,28 68,33" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-        : `<path d="M33,38 L45,38 M55,38 L67,38" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
-      const eyes = mode === 'angry'
-        ? `<circle cx="39.5" cy="48.5" r="3.4" fill="${ink}"/><circle cx="60.5" cy="48.5" r="3.4" fill="${ink}"/>`
-        : `<circle cx="39.5" cy="47.5" r="3.6" fill="${ink}"/><circle cx="60.5" cy="47.5" r="3.6" fill="${ink}"/>`;
-      const mouth = mode === 'neutral'
-        ? `<line x1="38" y1="67" x2="62" y2="67" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`
-        : mode === 'sad'
-        ? `<path d="M38,72 Q50,61 62,72" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`
-        : mode === 'angry'
-        ? `<path d="M38,72 Q50,64 62,72" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
-        : mode === 'surprised'
-        ? `<ellipse cx="50" cy="69" rx="6.5" ry="8.5" fill="#991b1b" stroke="${ink}" stroke-width="2.2"/>`
-        : `<path d="M36,64 Q50,76 64,64" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
-      const cheeks = mode === 'smile'
-        ? `<circle cx="31" cy="56" r="4" fill="#fca5a5" opacity="0.55"/><circle cx="69" cy="56" r="4" fill="#fca5a5" opacity="0.55"/>`
-        : '';
-      return `<svg viewBox="0 0 100 106" class="w-24 h-24 mx-auto">
-        <path d="M18,100 C18,81 31,75 50,75 C69,75 82,81 82,100 Z" fill="${accent}" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
-        <ellipse cx="50" cy="49" rx="28" ry="32" fill="${skin}" stroke="${ink}" stroke-width="2.8"/>
-        ${cheeks}
-        ${brow}
-        ${eyes}
-        ${mouth}
+      if (variant === 'hijab-neutral') {
+        return `<svg viewBox="0 0 140 165" class="w-36 h-40 mx-auto">
+          <path d="M18,162 C20,126 38,116 70,116 C102,116 120,126 122,162 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M36,158 L46,122 L94,122 L104,158 Z" fill="#e2e8f0" stroke="${ink}" stroke-width="2"/>
+          <path d="M34,88 C34,36 106,36 106,88 L116,142 C96,152 44,152 24,142 Z" fill="#4f789c" stroke="${ink}" stroke-width="2.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#e5b89b" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M44,72 C48,50 92,50 96,72 C88,60 52,60 44,72 Z" fill="#3b261d"/>
+          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+          <path d="M51,74 Q58,71 64,74 M76,74 Q82,71 89,74" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M70,83 L67,96 L73,97" fill="none" stroke="#9a5d48" stroke-width="2" stroke-linecap="round"/>
+          <line x1="60" y1="105" x2="80" y2="105" stroke="#9a5d48" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (variant === 'hijab-smile') {
+        return `<svg viewBox="0 0 140 165" class="w-36 h-40 mx-auto">
+          <path d="M18,162 C20,126 38,116 70,116 C102,116 120,126 122,162 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M36,158 L46,122 L94,122 L104,158 Z" fill="#e2e8f0" stroke="${ink}" stroke-width="2"/>
+          <path d="M34,88 C34,36 106,36 106,88 L116,142 C96,152 44,152 24,142 Z" fill="#4f789c" stroke="${ink}" stroke-width="2.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#e5b89b" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M44,72 C48,50 92,50 96,72 C88,60 52,60 44,72 Z" fill="#3b261d"/>
+          <circle cx="58" cy="81" r="4.4" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="81" r="2.3" fill="${ink}"/>
+          <circle cx="82" cy="81" r="4.4" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="81" r="2.3" fill="${ink}"/>
+          <path d="M51,71 Q58,66 64,71 M76,71 Q82,66 89,71" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M70,83 L67,96 L73,97" fill="none" stroke="#9a5d48" stroke-width="2" stroke-linecap="round"/>
+          <path d="M58,103 Q70,114 82,103" fill="none" stroke="#9a5d48" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (variant === 'senior-neutral') {
+        return `<svg viewBox="0 0 140 165" class="w-36 h-40 mx-auto">
+          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#f1f5f9" stroke="${ink}" stroke-width="2.5"/>
+          <polygon points="64,120 76,120 79,162 61,162" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
+          <path d="M40,74 C42,40 98,40 100,74" fill="#94a3b8" stroke="${ink}" stroke-width="2"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b47e63" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#64748b"/>
+          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+          <line x1="51" y1="74" x2="64" y2="74" stroke="${ink}" stroke-width="2.2"/>
+          <line x1="76" y1="74" x2="89" y2="74" stroke="${ink}" stroke-width="2.2"/>
+          <line x1="59" y1="104" x2="81" y2="104" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (variant === 'senior-smirk') {
+        return `<svg viewBox="0 0 140 165" class="w-36 h-40 mx-auto">
+          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#f1f5f9" stroke="${ink}" stroke-width="2.5"/>
+          <polygon points="64,120 76,120 79,162 61,162" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
+          <path d="M40,74 C42,40 98,40 100,74" fill="#94a3b8" stroke="${ink}" stroke-width="2"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b47e63" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#64748b"/>
+          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+          <line x1="51" y1="75" x2="64" y2="73" stroke="${ink}" stroke-width="2.2"/>
+          <path d="M76,71 Q82,66 89,71" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M60,104 Q72,107 82,100" fill="none" stroke="#5c3a2c" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (variant === 'man-neutral') {
+        return `<svg viewBox="0 0 140 165" class="w-36 h-40 mx-auto">
+          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#bfd3e6" stroke="${ink}" stroke-width="2.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b38067" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
+          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+          <path d="M51,74 Q58,71 64,74 M76,74 Q82,71 89,74" fill="none" stroke="${ink}" stroke-width="2"/>
+          <line x1="60" y1="104" x2="80" y2="104" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 140 165" class="w-36 h-40 mx-auto">
+        <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#bfd3e6" stroke="${ink}" stroke-width="2.5"/>
+        <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b38067" stroke="${ink}" stroke-width="2.5"/>
+        <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
+        <circle cx="58" cy="82" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
+        <circle cx="82" cy="82" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+        <path d="M50,71 Q58,66 65,72 M75,72 Q82,66 90,71" fill="none" stroke="${ink}" stroke-width="2.2"/>
+        <ellipse cx="70" cy="105" rx="6" ry="4" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
       </svg>`;
     }
 
-    function renderFacePair(leftLabel, rightLabel, mode) {
-      return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
-        <div class="border-2 border-slate-800 bg-white rounded-xl p-4 text-center"><div class="text-xs font-bold text-slate-800 mb-2">${leftLabel}</div>${svgFace('neutral','#cbd5e1')}</div>
-        <div class="border-2 border-amber-400 bg-amber-50/50 rounded-xl p-4 text-center"><div class="text-xs font-bold text-amber-800 mb-2">${rightLabel}</div>${svgFace(mode,'#fde047')}</div>
+    function renderPortraitPair(leftVar, rightVar) {
+      return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="border-2 border-slate-800 bg-[#edf2f7] rounded-xl p-4 text-center">
+          <div class="text-xs font-bold text-slate-900 mb-2">Wajah netral</div>
+          ${svgPortrait(leftVar)}
+        </div>
+        <div class="border-2 border-amber-400 bg-[#fdf8e7] rounded-xl p-4 text-center">
+          <div class="text-xs font-bold text-amber-700 mb-2">Wajah yang dinilai</div>
+          ${svgPortrait(rightVar)}
+        </div>
       </div>`;
     }
 
-    function renderFilmstrip(frames) {
-      return `<div class="bg-slate-900 text-white rounded-lg p-3 my-2"><div class="grid grid-cols-3 gap-2">${frames.map((f,i)=>`<div class="bg-slate-100 text-slate-800 rounded p-2 text-center"><div class="text-[10px] font-bold text-slate-500 mb-1">0:0${i+1}</div>${svgFace(f.mode,'#e2e8f0')}<div class="text-[11px] font-semibold mt-1">${f.text}</div></div>`).join('')}</div></div>`;
+    function renderStoreComic46() {
+      return `<div class="border-2 border-slate-700 rounded-xl overflow-hidden bg-[#efe8d8]">
+        <div class="relative h-60 p-4 flex items-end justify-between">
+          <div class="absolute inset-x-0 top-0 h-32 bg-[#e8d5b5] grid grid-cols-8 gap-1.5 p-3 opacity-90">
+            <div class="bg-red-500 rounded-sm"></div><div class="bg-blue-500 rounded-sm"></div><div class="bg-emerald-500 rounded-sm"></div><div class="bg-amber-400 rounded-sm"></div>
+            <div class="bg-purple-500 rounded-sm"></div><div class="bg-sky-500 rounded-sm"></div><div class="bg-rose-400 rounded-sm"></div><div class="bg-teal-500 rounded-sm"></div>
+          </div>
+          <div class="relative z-10 flex flex-col items-center ml-4">
+            <div class="w-16 h-16 rounded-full bg-[#b38067] border-2 border-slate-800 flex items-center justify-center text-xs font-bold text-slate-900">SE</div>
+            <div class="w-24 h-16 bg-[#cbd5e1] border-2 border-slate-800 rounded-t-lg mt-1 flex items-center justify-center text-[11px] font-semibold">Brosur</div>
+          </div>
+          <div class="relative z-10 bg-white border-2 border-slate-800 rounded-lg px-4 py-2.5 text-xs font-medium text-slate-900 shadow max-w-xs mb-24">
+            Wah, bagus ya, Mas... Nanti saya pikir-pikir dulu deh.
+          </div>
+          <div class="relative z-10 flex flex-col items-center mr-6">
+            <div class="w-16 h-16 rounded-full bg-[#d4a373] border-2 border-slate-800 flex items-center justify-center text-xs font-bold text-slate-900">Toko</div>
+            <div class="w-36 h-14 bg-[#8b6f4e] border-2 border-slate-800 rounded-t"></div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderTargetComic1214() {
+      return `<div class="border-2 border-slate-700 rounded-xl bg-[#dce3dc] p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="bg-white border-2 border-slate-800 p-3 rounded">
+            <div class="text-[11px] font-bold text-slate-800 mb-2">TARGET +30%</div>
+            <div class="flex items-end gap-2 h-24 px-2">
+              <div class="flex-1 bg-blue-300 h-6"></div>
+              <div class="flex-1 bg-blue-400 h-9"></div>
+              <div class="flex-1 bg-blue-500 h-12"></div>
+              <div class="flex-1 bg-blue-600 h-16"></div>
+              <div class="flex-1 bg-emerald-600 h-22"></div>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <div class="bg-white border-2 border-slate-800 rounded-lg px-4 py-2.5 text-xs font-medium text-slate-900 shadow">
+              Siap, Pak. Nanti kami usahakan.
+            </div>
+            <div class="flex items-end gap-6 pr-2">
+              <div class="text-center"><div class="w-14 h-16 bg-amber-200 border-2 border-slate-800 rounded-t-xl mx-auto"></div><div class="text-[10px] font-bold mt-1">Direktur</div></div>
+              <div class="text-center"><div class="w-14 h-16 bg-slate-400 border-2 border-slate-800 rounded-t-xl mx-auto"></div><div class="text-[10px] font-bold mt-1">ASM</div></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderFilmstripPure(frames) {
+      return `<div class="bg-[#1e2022] rounded-xl p-3 my-2 shadow-inner">
+        <div class="grid grid-cols-3 gap-2.5">${
+          frames.map((f,i)=>`<div class="bg-slate-100 rounded p-2 relative">
+            <span class="text-[10px] font-mono text-slate-500 absolute top-1.5 left-2">0:0${i+1}</span>
+            <div class="pt-3 flex justify-center">${f}</div>
+          </div>`).join('')
+        }</div>
+      </div>`;
+    }
+
+    function renderComic26() {
+      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2">
+        <div class="border-2 border-slate-800 bg-[#f1efe9] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5 self-start">Pagi • merencanakan kunjungan</span>
+          <div class="flex items-end justify-center gap-3 pt-4">
+            <div class="w-24 h-16 bg-slate-200 border-2 border-slate-800 rounded-t"></div>
+            <div class="w-16 h-16 bg-[#b38067] border-2 border-slate-800 rounded-full"></div>
+          </div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+        <div class="border-2 border-slate-800 bg-[#e2e8f0] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5">Telepon dari SE</span>
+            <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs leading-snug">"Pak, Toko Jaya Abadi pindah ke produk kompetitor mulai bulan ini."</div>
+          </div>
+          <div class="flex justify-center pt-3"><div class="w-16 h-16 bg-[#b38067] border-2 border-slate-800 rounded-full"></div></div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </div>
+      </div>`;
+    }
+
+    function renderComic32() {
+      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2">
+        <div class="border-2 border-slate-800 bg-[#fdf3d7] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5 self-start">Makan siang perayaan target</span>
+          <div class="text-center py-2 text-xs tracking-widest text-amber-600 font-bold">✦ ✧ ✦ ✧ ✦</div>
+          <div class="flex justify-center">${svgPortrait('hijab-smile')}</div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+        <div class="border-2 border-slate-800 bg-[#e5edf5] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5 self-start">Pukul 14.00 • meninjau kontrak perpanjangan distributor</span>
+          <div class="flex justify-center">${svgPortrait('hijab-neutral')}</div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </div>
+      </div>`;
+    }
+
+    function renderWhatsApp41() {
+      return `<div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-2 items-center">
+        <div class="md:col-span-5 bg-[#1e2428] rounded-3xl p-2.5 shadow-lg">
+          <div class="bg-[#efeae2] rounded-2xl overflow-hidden border border-slate-700">
+            <div class="bg-[#075e54] text-white px-3 py-2 text-xs font-bold">Bu Ratna (Pemilik toko)</div>
+            <div class="p-3 space-y-2 text-[11px]">
+              <div class="bg-white rounded-lg p-2 shadow-sm max-w-[85%]">Kok tagihan saya dobel?! Bulan lalu sudah saya transfer! <span class="block text-[9px] text-slate-400 text-right">09.02</span></div>
+              <div class="bg-[#dcf8c6] rounded-lg p-2 shadow-sm ml-auto max-w-[90%]">Mohon maaf, Bu. Sudah saya cek: transfer bulan lalu kembali ke rekening Ibu karena nomor rekening tujuannya salah satu digit. <span class="block text-[9px] text-slate-500 text-right">09.20</span></div>
+              <div class="bg-[#dcf8c6] rounded-lg p-2 shadow-sm ml-auto max-w-[85%]">Ini bukti dari bank ya, Bu. <span class="block text-[9px] text-slate-500 text-right">09.21</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 bg-[#fdf6dc] border-2 border-[#d4b46a] rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">KEMUDIAN...</div>
+          <p class="text-sm text-slate-800">Bu Ratna membuka mutasi rekeningnya dan melihat dana itu memang kembali.</p>
+        </div>
+      </div>`;
+    }
+
+    function renderMeetingComic47() {
+      return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
+          <div>
+            <span class="inline-block bg-[#0b3b66] text-white text-[10px] font-bold px-2 py-0.5 mb-2">Rapat tim</span>
+            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">"Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"</div>
+          </div>
+          <div class="pt-2 text-center">${svgPortrait('senior-smirk')}<div class="text-[10px] font-bold text-slate-700">Pak Yanto (ASS)</div></div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
+          <div class="pt-4">
+            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">"Iya juga sih... ribet."</div>
+          </div>
+          <div class="pt-2 flex justify-center gap-2">${svgPortrait('man-neutral')}${svgPortrait('man-surprised')}</div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
+          <div>
+            <div class="bg-white border-2 border-slate-800 rounded-2xl p-2.5 text-xs text-center leading-snug">"Bagaimana agar Pak Yanto mau mencoba?"</div>
+          </div>
+          <div class="pt-1 text-center">${svgPortrait('hijab-neutral')}<div class="text-[10px] font-bold text-slate-700">Anda</div></div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </div>
+      </div>`;
+    }
+
+    function renderPresentationComic5154() {
+      return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <div>
+            <span class="inline-block bg-white border border-slate-800 text-[10px] font-bold px-2 py-0.5 mb-1.5">Presentasi di depan Presiden Direktur</span>
+            <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"...jadi target kuartal depan naik 25%."</div>
+          </div>
+          <div class="flex items-end justify-around pt-3">
+            <div class="w-12 h-14 bg-slate-300 border border-slate-800 rounded-t"></div>
+            <div class="bg-white border border-slate-800 p-1.5 flex items-end gap-1 h-16">
+              <span class="w-2 bg-blue-400 h-5"></span><span class="w-2 bg-blue-500 h-9"></span><span class="w-2 bg-blue-700 h-13"></span>
+            </div>
+          </div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"Angka ini tidak masuk akal. Dari mana dasarnya?"</div>
+          <div class="pt-3 text-center">${svgPortrait('senior-neutral')}</div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative min-h-[210px] flex flex-col justify-between">
+          <div>
+            <span class="inline-block bg-white border border-slate-800 text-[10px] font-bold px-2 py-0.5 mb-1.5">Ruangan hening</span>
+            <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"Semua orang melihat saya..."</div>
+          </div>
+          <div class="pt-3 text-center">${svgPortrait('man-surprised')}</div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </div>
+      </div>`;
     }
 
     function renderBodyMap(points) {
@@ -713,76 +1044,126 @@
     function renderEmotionChart(pleasureFill, energyFill) {
       const bars = (count, color) => Array.from({length:5},(_,i)=>`<span class="h-3 flex-1 rounded-sm ${i<count?color:'bg-slate-200'}"></span>`).join('');
       return `<div class="bg-slate-50 border rounded-lg p-3 my-2 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div><div class="font-semibold text-slate-700 mb-1">Rasa menyenangkan</div><div class="flex gap-1">${bars(pleasureFill,'bg-emerald-500')}</div><div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Sangat tidak</span><span>Sangat menyenangkan</span></div></div>
+        <div><div class="font-semibold text-slate-700 mb-1">Rasa menyenangkan</div><div class="flex gap-1">${bars(pleasureFill,'bg-emerald-500')}</div><div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Sangat tidak menyenangkan</span><span>Sangat menyenangkan</span></div></div>
         <div><div class="font-semibold text-slate-700 mb-1">Tingkat energi</div><div class="flex gap-1">${bars(energyFill,'bg-amber-500')}</div><div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Sangat rendah</span><span>Sangat tinggi</span></div></div>
       </div>`;
     }
 
-    function renderWhatsAppCard(header, quote, sub) {
+    function renderWhatsAppCard(header, quote) {
       return `<div class="bg-slate-50 border-l-4 border-emerald-600 rounded-r-lg p-3 my-2">
         <div class="text-[11px] font-bold uppercase text-emerald-700 mb-1">${header}</div>
         <p class="text-sm text-slate-800 italic">"${quote}"</p>
-        ${sub ? `<p class="text-xs text-slate-600 mt-1">${sub}</p>` : ''}
       </div>`;
     }
 
-    function renderMeetingComic47() {
-      return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
-          <div>
-            <span class="inline-block bg-[#0b3b66] text-white text-[10px] font-bold px-2 py-0.5 mb-2">Rapat tim</span>
-            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">"Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"</div>
-            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[9px] border-t-slate-800 mx-auto"></div>
-          </div>
-          <div class="pt-2 text-center">${svgFace('angry','#cbd5e1')}<div class="text-[10px] font-bold text-slate-700">Pak Yanto (ASS)</div></div>
-          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
-        </div>
-        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
-          <div class="pt-4">
-            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">"Iya juga sih... ribet."</div>
-            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[9px] border-t-slate-800 mx-auto"></div>
-          </div>
-          <div class="pt-2 flex justify-center gap-2">${svgFace('sad','#bae6fd')}${svgFace('sad','#fecdd3')}</div>
-          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
-        </div>
-        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
-          <div>
-            <div class="bg-white border-2 border-slate-800 rounded-2xl p-2.5 text-xs text-center leading-snug">"Bagaimana agar Pak Yanto mau mencoba?"</div>
-            <div class="flex flex-col items-center gap-0.5 py-1"><span class="w-2 h-2 rounded-full bg-white border border-slate-800"></span><span class="w-1.5 h-1.5 rounded-full bg-white border border-slate-800"></span></div>
-          </div>
-          <div class="pt-1 text-center">${svgFace('neutral','#bfdbfe')}<div class="text-[10px] font-bold text-slate-700">Anda</div></div>
-          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
-        </div>
-      </div>`;
-    }
+    const eqMatrixGroups = [
+      {
+        start: 1, end: 3, badge: '1–3', mode: 'recognize',
+        visual: renderPortraitPair('hijab-neutral', 'hijab-smile'),
+        lead: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?',
+        items: { 1: 'SENANG', 2: 'CEMAS', 3: 'MARAH' }
+      },
+      {
+        start: 4, end: 6, badge: '4–6', mode: 'recognize',
+        visual: renderStoreComic46(),
+        lead: 'Seorang SE menawarkan produk baru. Seberapa kuat setiap perasaan berikut pada pemilik toko?',
+        items: { 4: 'TERTARIK PADA PRODUK', 5: 'SUNGKAN MENOLAK LANGSUNG', 6: 'KESAL' }
+      },
+      {
+        start: 8, end: 10, badge: '8–10', mode: 'recognize',
+        visual: renderPortraitPair('senior-neutral', 'senior-smirk'),
+        lead: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?',
+        items: { 8: 'GEMBIRA', 9: 'MEREMEHKAN', 10: 'TERKEJUT' }
+      },
+      {
+        start: 12, end: 14, badge: '12–14', mode: 'recognize',
+        visual: renderTargetComic1214(),
+        lead: 'Direktur menaikkan target region. Seberapa kuat setiap perasaan berikut pada ASM di sebelah kanan?',
+        items: { 12: 'YAKIN TARGET TERCAPAI', 13: 'RAGU', 14: 'TAKUT' }
+      },
+      {
+        start: 16, end: 18, badge: '16–18', mode: 'recognize',
+        visual: renderPortraitPair('man-neutral', 'man-surprised'),
+        lead: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?',
+        items: { 16: 'TAKUT', 17: 'TERKEJUT', 18: 'SEDIH' }
+      },
+      {
+        start: 23, end: 25, badge: '23–25', mode: 'helpful',
+        task: 'Menyusun argumen negosiasi kenaikan harga dengan distributor besar yang terkenal sulit',
+        lead: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?',
+        items: { 23: 'Waspada dan sedikit tegang', 24: 'Sangat gembira', 25: 'Tenang dan percaya diri' }
+      },
+      {
+        start: 28, end: 30, badge: '28–30', mode: 'helpful',
+        task: 'Memimpin sesi curah gagasan untuk nama program loyalitas toko yang baru',
+        lead: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?',
+        items: { 28: 'Gembira dan berenergi', 29: 'Kesal karena target belum tercapai', 30: 'Serius dan kritis' }
+      },
+      {
+        start: 43, end: 46, badge: '43–46', mode: 'effective',
+        lead: 'Malam ini Anda baru tahu distributor terbesar di area Anda pindah ke kompetitor. Besok pagi ada rapat evaluasi dengan RSM, dan Anda sangat kecewa dan cemas. <strong>Tujuan:</strong> tidur cukup dan hadir di rapat dengan kepala dingin serta rencana. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?',
+        items: {
+          43: 'Menuliskan apa yang Anda rasakan dan tiga langkah yang bisa dilakukan, lalu beristirahat',
+          44: 'Begadang menyusun presentasi lengkap agar tidak terlihat lemah di rapat',
+          45: 'Menelepon rekan dekat untuk bercerita sebentar, lalu tidur',
+          46: 'Menonton hiburan sampai larut agar tidak memikirkan masalahnya'
+        }
+      },
+      {
+        start: 47, end: 50, badge: '47–50', mode: 'effective',
+        visual: renderMeetingComic47(),
+        lead: 'Pak Yanto, ASS senior (15 tahun), menolak aplikasi order baru, dan beberapa SE muda mulai ikut ragu. <strong>Tujuan:</strong> Pak Yanto mau mencoba aplikasi dan tim tidak terpecah. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?',
+        items: {
+          47: 'Menegur Pak Yanto di depan rapat bahwa aplikasi wajib digunakan',
+          48: 'Berbicara empat mata, mendengarkan kekhawatirannya, lalu memintanya menjadi pengguna percobaan dan pemberi masukan',
+          49: 'Menunjukkan data di rapat berikutnya bahwa tim pengguna aplikasi mencapai target lebih cepat',
+          50: 'Membiarkan Pak Yanto tetap memakai cara lama asalkan targetnya tercapai'
+        }
+      },
+      {
+        start: 51, end: 54, badge: '51–54', mode: 'effective',
+        visual: renderPresentationComic5154(),
+        lead: 'Anda adalah RSM yang sedang presentasi. <strong>Tujuan:</strong> tetap tenang dan menjaga kredibilitas presentasi. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?',
+        items: {
+          51: 'Berhenti sejenak, mengakui pertanyaannya, lalu menjelaskan asumsi di balik angka tersebut',
+          52: 'Membela angka itu dengan tegas dan cepat agar tidak terlihat ragu',
+          53: 'Meminta maaf dan berjanji merevisi semua angka setelah rapat',
+          54: 'Menjelaskan bahwa data itu dari tim lain, bukan tanggung jawab Anda'
+        }
+      },
+      {
+        start: 55, end: 58, badge: '55–58', mode: 'effective',
+        lead: 'Distributor loyal (kerja sama 10 tahun) meminta tambahan tempo pembayaran untuk ketiga kalinya karena usahanya sedang sulit. Kebijakan perusahaan tidak mengizinkan, dan ia terdengar sangat cemas di telepon. <strong>Tujuan:</strong> menjaga hubungan tanpa melanggar kebijakan. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?',
+        items: {
+          55: 'Mengakui kesulitannya, menjelaskan batas kebijakan, lalu menawarkan opsi lain yang sah seperti pengiriman bertahap',
+          56: 'Mengabulkan permintaannya diam-diam karena ia pelanggan lama',
+          57: 'Menolak singkat sesuai kebijakan agar tidak memberi harapan palsu',
+          58: 'Berjanji akan mengusahakan ke atasan, meskipun Anda tahu kemungkinannya kecil'
+        }
+      }
+    ];
 
-    const eqGroupHeaders = {
-      1: { badge: '1–3', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'smile'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
-      4: { badge: '4–6', visual: renderWhatsAppCard('Toko / Penawaran', 'Wah, bagus ya, Mas... Nanti saya pikir-pikir dulu deh.', 'Seorang SE menawarkan produk baru.'), text: 'Seberapa kuat setiap perasaan berikut pada pemilik toko?' },
-      8: { badge: '8–10', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'angry'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
-      12: { badge: '12–14', visual: renderWhatsAppCard('TARGET +30%', 'Siap, Pak. Nanti kami usahakan.', 'Direktur menaikkan target region.'), text: 'Seberapa kuat setiap perasaan berikut pada ASM di sebelah kanan?' },
-      16: { badge: '16–18', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'sad'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
-      23: { badge: '23–25', task: 'Menyusun argumen negosiasi kenaikan harga dengan distributor besar yang terkenal sulit', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
-      28: { badge: '28–30', task: 'Memimpin sesi curah gagasan untuk nama program loyalitas toko yang baru', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
-      43: { badge: '43–46', text: 'Malam ini Anda baru tahu distributor terbesar di area Anda pindah ke kompetitor. Besok pagi ada rapat evaluasi dengan RSM. Tujuan: tidur cukup dan hadir di rapat dengan kepala dingin serta rencana.' },
-      47: { badge: '47–50', visual: renderMeetingComic47(), text: 'Pak Yanto, ASS senior (15 tahun), menolak aplikasi order baru, dan beberapa SE muda mulai ikut ragu. Tujuan: Pak Yanto mau mencoba aplikasi dan tim tidak terpecah. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?' }
+    const eqMatrixHeaders = {
+      recognize: ['1<br>Tidak ada','2<br>Sedikit','3<br>Sedang','4<br>Kuat','5<br>Sangat kuat'],
+      helpful:   ['1<br>Sangat tidak membantu','2<br>Tidak membantu','3<br>Netral','4<br>Membantu','5<br>Sangat membantu'],
+      effective: ['1<br>Sangat tidak efektif','2<br>Tidak efektif','3<br>Cukup efektif','4<br>Efektif','5<br>Sangat efektif']
     };
 
     const eqItemVisuals = {
-      7: renderFilmstrip([{mode:'smile',text:'Senyum lebar'},{mode:'neutral',text:'Senyum pudar'},{mode:'sad',text:'Datar / kecewa'}]),
+      7: renderFilmstripPure([svgPortrait('hijab-smile'), svgPortrait('hijab-neutral'), svgPortrait('hijab-neutral')]),
       11: renderWhatsAppCard('DISTRIBUTOR • WHATSAPP', 'Iya, Pak, programnya bagus sekali. Cuma memang gudang kami sekarang lagi penuh ya, Pak. Nanti kalau sudah longgar saya kabari.'),
-      15: renderFilmstrip([{mode:'neutral',text:'Netral'},{mode:'surprised',text:'Terkejut'},{mode:'angry',text:'Kesal / mengerutkan dahi'}]),
+      15: renderFilmstripPure([svgPortrait('man-neutral'), svgPortrait('man-surprised'), svgPortrait('senior-smirk')]),
       19: renderWhatsAppCard('SE • WHATSAPP KE ASM', 'Gpp, Pak, saya bisa kok pegang area tambahan itu. Toh selama ini juga sudah biasa lembur.'),
       20: renderWhatsAppCard('REKAN RSM • GRUP WHATSAPP', 'Wah, selamat ya, Bro. Memang rezeki orang beda-beda.'),
       21: renderBodyMap([{area:'Kepala',desc:'Sulit fokus, ingin menyendiri'},{area:'Dada',desc:'Dada terasa berat'},{area:'Kaki',desc:'Kaki terasa berat dan lamban'}]),
       22: renderEmotionChart(2, 4),
-      26: renderWhatsAppCard('Panel 1 • Pagi', 'Merencanakan kunjungan', 'Panel 2 • Telepon dari SE: "Pak, Toko Jaya Abadi pindah ke produk kompetitor mulai bulan ini."'),
+      26: renderComic26(),
       27: renderEmotionChart(4, 2),
       31: renderBodyMap([{area:'Wajah',desc:'Senyum tidak bisa ditahan'},{area:'Dada',desc:'Jantung berdebar'},{area:'Kaki',desc:'Ingin segera bergerak'}]),
-      32: renderWhatsAppCard('Panel 1 • Makan siang perayaan target', 'Konfeti & sorak-sorai', 'Panel 2 • Pukul 14.00: meninjau kontrak perpanjangan distributor'),
+      32: renderComic32(),
       37: '<div class="bg-amber-50 border border-amber-200 rounded-lg p-3 my-2 text-xs font-semibold text-amber-900">KAGUM + INGIN MEMILIKI + KESAL BELUM MENDAPATKANNYA = ?</div>',
       38: '<div class="bg-slate-50 border rounded-lg p-3 my-2 text-xs text-slate-700">Kata: <strong>menggebu-gebu</strong>, <strong>tenang</strong>, <strong>lesu</strong>, <strong>bersemangat</strong> (Energi rendah → Energi tinggi)</div>',
-      41: renderWhatsAppCard('Bu Ratna (Pemilik toko)', 'Kok tagihan saya dobel?! Bulan lalu sudah saya transfer! → KEMUDIAN: Bu Ratna membuka mutasi rekeningnya dan melihat dana itu memang kembali.')
+      41: renderWhatsApp41()
     };
 
     const eqScaleLabels = {
@@ -816,41 +1197,27 @@
     };
 
     const eqPrompts = {
-      1:'SENANG',2:'CEMAS',3:'MARAH',4:'TERTARIK PADA PRODUK',5:'SUNGKAN MENOLAK LANGSUNG',6:'',
-      7:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',8:'GEMBIRA',9:'MEREMEHKAN',10:'TERKEJUT',
+      7:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',
       11:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
-      12:'YAKIN TARGET TERCAPAI',13:'RAGU',14:'TAKUT',15:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',
-      16:'TAKUT',17:'TERKEJUT',18:'SEDIH',19:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',20:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
+      15:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',
+      19:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
+      20:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
       21:'Sehari setelah kehilangan pelanggan terbesarnya, seorang ASM merasakan sensasi berikut. Emosi apa yang paling sesuai dengan sensasi pada gambar?',
       22:'Grafik menunjukkan seberapa menyenangkan dan seberapa berenergi perasaan seseorang. Emosi apa yang paling sesuai?',
-      23:'Waspada dan sedikit tegang',24:'Sangat gembira',25:'Tenang dan percaya diri',
-      26:'Andi kini kesal dan kecewa. Apa yang paling tepat ia kerjakan lebih dulu?',27:'Grafik menunjukkan seberapa menyenangkan dan seberapa berenergi perasaan seseorang. Emosi apa yang paling sesuai?',
-      28:'Gembira dan berenergi',29:'Kesal karena target belum tercapai',30:'Serius dan kritis',
+      26:'Andi kini kesal dan kecewa. Apa yang paling tepat ia kerjakan lebih dulu?',
+      27:'Grafik menunjukkan seberapa menyenangkan dan seberapa berenergi perasaan seseorang. Emosi apa yang paling sesuai?',
       31:'Malam sebelum peluncuran produk baru di regionnya, seorang RSM merasakan sensasi berikut. Emosi apa yang paling sesuai dengan sensasi pada gambar?',
       32:'Rina masih sangat gembira. Apa yang paling membantu agar suasana hatinya tidak membuatnya kurang teliti?',
       33:'Rudi kecewa karena promosinya ditunda. Seminggu kemudian ia tahu rekannya yang lebih junior justru dipromosikan, dan atasannya tidak menjelaskan alasannya. Perasaan Rudi paling mungkin berkembang menjadi...',
       34:'Di rapat, Bu Sari memuji Andi karena mencapai target dengan memotong harga di bawah ketentuan. Rekan-rekan Andi yang mematuhi aturan kemungkinan besar merasa...',
       35:'Anda merasa lega karena kesalahan Anda tidak ketahuan, tetapi sekaligus tidak tenang karena tahu hal itu salah. Perasaan campuran ini paling tepat disebut...',
       36:'Rasa hormat yang disertai sedikit takut kepada atasan yang sangat berwibawa paling tepat disebut...',
-      37:'Emosi apa yang paling tepat mengisi tanda tanya?',38:'Urutkan kata pada gambar dari energi paling rendah ke paling tinggi. Urutan mana yang benar?',
+      37:'Emosi apa yang paling tepat mengisi tanda tanya?',
+      38:'Urutkan kata pada gambar dari energi paling rendah ke paling tinggi. Urutan mana yang benar?',
       39:'Emosi apa yang biasanya muncul ketika seseorang menilai bahwa ada hambatan yang menghalangi tujuannya, dan hambatan itu sengaja dibuat oleh orang lain?',
       40:'Emosi apa yang biasanya muncul ketika seseorang menilai bahwa sebuah kehilangan sudah terjadi dan tidak dapat diubah?',
       41:'Perasaan Bu Ratna kemungkinan besar berubah menjadi...',
-      42:'SE baru memulai hari dengan antusias, tetapi tiga penolakan beruntun membuatnya kecewa dan kehilangan semangat. Urutan emosi yang paling tepat adalah...',
-      43:'Menuliskan perasaan & 3 langkah lalu beristirahat',44:'Begadang menyusun presentasi',
-      45:'Menelepon rekan dekat lalu tidur',46:'Menonton hiburan sampai larut',
-      47:'Menegur Pak Yanto di depan rapat bahwa aplikasi wajib digunakan',
-      48:'Berbicara empat mata, mendengarkan kekhawatirannya, lalu memintanya menjadi pengguna percobaan dan pemberi masukan',
-      49:'Menunjukkan data di rapat berikutnya bahwa tim pengguna aplikasi mencapai target lebih cepat',
-      50:'Membiarkan Pak Yanto tetap memakai cara lama asalkan targetnya tercapai',
-      51:'Berhenti sejenak, mengakui pertanyaannya, lalu menjelaskan asumsi di balik angka tersebut',
-      52:'Membela angka itu dengan tegas dan cepat agar tidak terlihat ragu',
-      53:'Meminta maaf dan berjanji merevisi semua angka setelah rapat',
-      54:'Menjelaskan bahwa data itu dari tim lain, bukan tanggung jawab Anda',
-      55:'Mengakui kesulitannya, menjelaskan batas kebijakan, lalu menawarkan opsi lain yang sah',
-      56:'Mengabulkan permintaannya diam-diam',57:'Menolak singkat sesuai kebijakan',58:'Berjanji mengusahakan ke atasan',
-      59:'Membuat target & insentif bersama lalu memasangkan anggota tim',60:'Acara makan bersama sekali',
-      61:'Menegur ASM di depan umum',62:'Membiarkan kedua tim bekerja terpisah'
+      42:'Seorang SE baru sangat antusias di bulan pertama. Setelah tiga bulan targetnya terus naik tanpa pelatihan dan dukungan. Urutan emosi yang paling mungkin ia alami adalah...'
     };
 
     const iqQuestions = [
@@ -870,7 +1237,7 @@
       { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Meskipun proposalnya terlihat __________, para direktur tetap __________ karena biaya pelaksanaannya terlalu besar.', opts: { A:'menarik ... menolaknya', B:'buruk ... menyetujuinya', C:'mahal ... menerimanya', D:'sederhana ... memujinya', E:'rumit ... menolaknya' } },
       { q: 'Jika target tercapai, tim mendapat bonus. Tim tidak mendapat bonus. Kesimpulan: Target tidak tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
       { q: 'Gambar di kiri dicerminkan pada garis putus-putus. Bagaimana bayangannya terlihat?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
-      { q: 'Sebuah mobil boks menempuh 150 km dalam 2,5 jam. Berapa menit yang dibutuhkan untuk menempuh 84 km?', opts: { A:'70 menit', B:'75 menit', C:'80 menit', D:'84 menit', E:'90 menit' } },
+      { q: 'Sebuah mobil boks menempuh 150 km dalam 2,5 jam. Dengan kecepatan yang sama, berapa menit yang dibutuhkan untuk menempuh 84 km?', opts: { A:'70 menit', B:'75 menit', C:'80 menit', D:'84 menit', E:'90 menit' } },
       { q: 'PENULIS : NASKAH = ARSITEK : ...', opts: { A:'gedung', B:'tukang', C:'semen', D:'rancangan', E:'kota' } },
       { q: 'Region mana yang persentase pencapaian targetnya paling tinggi?', opts: { A:'Jawa', B:'Sulawesi', C:'Sumatra', D:'Papua', E:'Kalimantan' } },
       { q: 'Berapa selisih antara total target dan total aktual kelima region?', opts: { A:'577', B:'597', C:'657', D:'677', E:'687' } },
@@ -879,31 +1246,31 @@
       { q: 'Berapa banyak segitiga yang terdapat pada gambar berikut?', opts: { A:'4', B:'5', C:'6', D:'7', E:'8' } },
       { q: 'Jika target tercapai, tim mendapat bonus. Tim mendapat bonus. Kesimpulan: Target tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
       { q: 'AIR : HAUS = MAKANAN : ...', opts: { A:'lapar', B:'kenyang', C:'nasi', D:'piring', E:'gizi' } },
-      { q: 'Sebuah produk dibeli seharga Rp40.000. Keuntungan 25% dari harga jual. Berapa harga jualnya?', opts: { A:'Rp48.000', B:'Rp50.000', C:'Rp52.500', D:'Rp53.333', E:'Rp60.000' } },
-      { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 5 | 10 | 8 | 16 | 14 | 28 | ? ]', opts: { A:'24', B:'26', C:'30', D:'32', E:'56' } },
-      { q: 'Gambar mana yang merupakan rotasi dari gambar di kiri?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Sebuah produk dibeli seharga Rp40.000. Penjual ingin keuntungannya 25% dari harga jual. Berapa harga jualnya?', opts: { A:'Rp48.000', B:'Rp50.000', C:'Rp52.500', D:'Rp53.333', E:'Rp60.000' } },
+      { q: 'Angka berapa yang seharusnya menggantikan tanda tanya?', opts: { A:'24', B:'26', C:'30', D:'32', E:'56' } },
+      { q: 'Gambar mana yang merupakan rotasi dari gambar di kiri (bukan cerminannya)?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
       { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata SPORADIS.', opts: { A:'jarang', B:'acak', C:'rutin', D:'tersebar', E:'singkat' } },
-      { q: 'SE A 60 toko/5 hari, SE B 60 toko/3 hari. Berapa hari untuk 160 toko bersama?', opts: { A:'3', B:'4', C:'4,5', D:'5', E:'6' } },
-      { q: 'Kesimpulan: Sebagian manajer area pernah menjadi juara penjualan.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
-      { q: 'Data penjualan kuartal ini __________ dengan laporan sebelumnya.', opts: { A:'sejalan', B:'konsisten', C:'identik', D:'setara', E:'bertentangan' } },
-      { q: 'Berapa bagian target yang belum tercapai?', opts: { A:'5/24', B:'1/3', C:'5/12', D:'1/2', E:'7/12' } },
-      { q: 'Bagaimana kertas terlihat setelah dibuka?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
-      { q: 'Siapa yang duduk di antara T dan Q?', opts: { A:'P', B:'R', C:'S', D:'T', E:'Tidak dapat ditentukan' } },
+      { q: 'SE A dapat mengunjungi 60 toko dalam 5 hari, sedangkan SE B dapat mengunjungi 60 toko dalam 3 hari. Jika bekerja bersama, berapa hari yang dibutuhkan untuk mengunjungi 160 toko?', opts: { A:'3', B:'4', C:'4,5', D:'5', E:'6' } },
+      { q: 'Anggap kedua pernyataan berikut benar. — Semua manajer area pernah menjadi supervisor. Sebagian supervisor pernah menjadi juara penjualan. Kesimpulan: Sebagian manajer area pernah menjadi juara penjualan.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Data penjualan kuartal ini __________ dengan laporan sebelumnya, sehingga tim audit diminta memeriksa ulang angka tersebut.', opts: { A:'sejalan', B:'konsisten', C:'identik', D:'setara', E:'bertentangan' } },
+      { q: 'Pada minggu pertama, 3/8 target sudah tercapai. Pada minggu kedua, tercapai lagi 1/3 dari sisa target. Berapa bagian target yang belum tercapai?', opts: { A:'5/24', B:'1/3', C:'5/12', D:'1/2', E:'7/12' } },
+      { q: 'Selembar kertas persegi dilipat dua kali, lalu dilubangi satu kali menembus semua lapisan. Bagaimana kertas terlihat setelah dibuka? (Garis putus-putus = bekas lipatan.)', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Lima ASM (P, Q, R, S dan T) duduk berjajar menghadap ke depan. Q duduk tepat di tengah. P duduk tepat di sebelah kanan Q. T duduk paling ujung kiri. S tidak duduk bersebelahan dengan T. Siapa yang duduk di antara T dan Q?', opts: { A:'P', B:'R', C:'S', D:'T', E:'Tidak dapat ditentukan' } },
       { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata KONKRET.', opts: { A:'abstrak', B:'nyata', C:'padat', D:'jelas', E:'rumit' } },
-      { q: 'Penjualan tumbuh 10%/tahun dari 1.000 karton. Dua tahun lagi?', opts: { A:'1.200', B:'1.210', C:'1.220', D:'1.250', E:'1.331' } },
-      { q: 'Ke arah mana roda gigi D berputar?', opts: { A:'Searah jarum jam', B:'Berlawanan arah jarum jam', C:'Tidak bergerak', D:'Bergantian arah', E:'Tidak dapat ditentukan' } },
+      { q: 'Penjualan sebuah region tumbuh 10% per tahun. Jika tahun ini 1.000 karton, berapa penjualannya dua tahun lagi?', opts: { A:'1.200', B:'1.210', C:'1.220', D:'1.250', E:'1.331' } },
+      { q: 'Roda gigi A berputar searah jarum jam dan menggerakkan B, B menggerakkan C, dan C menggerakkan D. Ke arah mana roda gigi D berputar?', opts: { A:'Searah jarum jam', B:'Berlawanan arah jarum jam', C:'Tidak bergerak', D:'Bergantian arah', E:'Tidak dapat ditentukan' } },
       { q: 'MALAS : GAGAL = TEKUN : ...', opts: { A:'rajin', B:'belajar', C:'pintar', D:'lelah', E:'berhasil' } },
       { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 3 | 4 | 8 | 17 | 33 | ? ]', opts: { A:'49', B:'50', C:'56', D:'58', E:'66' } },
-      { q: 'Peluang keduanya adalah ASM?', opts: { A:'1/5', B:'3/10', C:'9/25', D:'2/5', E:'3/5' } },
+      { q: 'Dari 5 kandidat (3 ASM dan 2 SPV) akan dipilih 2 orang secara acak. Berapa peluang keduanya adalah ASM?', opts: { A:'1/5', B:'3/10', C:'9/25', D:'2/5', E:'3/5' } },
       { q: 'Pilih kata yang paling SAMA artinya dengan kata EFISIEN.', opts: { A:'cepat', B:'murah', C:'efektif', D:'berdaya guna', E:'produktif' } },
-      { q: 'Gambar mana yang berbeda (cerminan)?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
-      { q: 'Kesimpulan: Penjualan Region A lebih tinggi daripada Region C.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
-      { q: 'Berapa skor bonus Andi?', opts: { A:'98%', B:'100%', C:'102%', D:'105%', E:'108%' } },
+      { q: 'Empat gambar berikut sama, hanya diputar. Satu gambar berbeda karena merupakan cerminan. Gambar mana yang berbeda?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Anggap kedua pernyataan berikut benar. — Penjualan Region A lebih tinggi daripada Region B. Penjualan Region C lebih rendah daripada Region D. Penjualan Region B lebih tinggi daripada Region D. Kesimpulan: Penjualan Region A lebih tinggi daripada Region C.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Skor bonus dihitung 60% dari pencapaian volume dan 40% dari pencapaian distribusi. Andi mencapai 90% volume dan 120% distribusi. Berapa skor bonus Andi?', opts: { A:'98%', B:'100%', C:'102%', D:'105%', E:'108%' } },
       { q: 'Manakah yang TIDAK termasuk dalam kelompok?', opts: { A:'tetap', B:'konstan', C:'stabil', D:'ajek', E:'fluktuatif' } },
       { q: 'Jaring-jaring mana yang dapat dilipat menjadi sebuah kubus?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
-      { q: 'Berapa banyak cara memilih 1 ketua dan 1 wakil ketua?', opts: { A:'12', B:'15', C:'30', D:'36', E:'60' } },
-      { q: 'Pernyataan tidak setuju dan tidak menolak paling tepat disebut...', opts: { A:'tegas', B:'diplomatis', C:'kasar', D:'jujur', E:'emosional' } },
-      { q: 'Berapa harga 1 karton masker?', opts: { A:'Rp60.000', B:'Rp75.000', C:'Rp80.000', D:'Rp90.000', E:'Rp96.000' } }
+      { q: 'Sebuah tim terdiri dari 6 orang. Berapa banyak cara memilih 1 ketua dan 1 wakil ketua (orang yang berbeda)?', opts: { A:'12', B:'15', C:'30', D:'36', E:'60' } },
+      { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Pernyataannya sangat __________: ia tidak pernah mengatakan setuju, tetapi juga tidak pernah menolak.', opts: { A:'tegas', B:'diplomatis', C:'kasar', D:'jujur', E:'emosional' } },
+      { q: 'Harga 2 karton tisu dan 3 karton masker adalah Rp390.000. Harga 3 karton tisu dan 2 karton masker adalah Rp360.000. Berapa harga 1 karton masker?', opts: { A:'Rp60.000', B:'Rp75.000', C:'Rp80.000', D:'Rp90.000', E:'Rp96.000' } }
     ];
 
     function getEQScaleType(num) {
@@ -934,15 +1301,42 @@
           container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-blue-600 mb-2">Soal ${num} / 50</div><p class="font-medium mb-2">${item.q}</p>${iqItemVisuals[num] || ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">${opts}</div></div>`;
         });
       } else {
+        const matrixStartMap = {};
+        eqMatrixGroups.forEach(g => { matrixStartMap[g.start] = g; });
+
         for (let num = 1; num <= 62; num++) {
           if (eqSectionBanners[num]) {
             const b = eqSectionBanners[num];
             container.innerHTML += `<div class="bg-[#0b3b66] text-white p-5 rounded-xl"><div class="text-sm font-bold uppercase">${b.part}</div><p class="text-xs text-blue-100 mt-1">${b.note}</p></div>`;
           }
-          if (eqGroupHeaders[num]) {
-            const g = eqGroupHeaders[num];
-            container.innerHTML += `<div class="eq-group-card"><span class="eq-group-badge">${g.badge}</span><div class="space-y-3 text-sm w-full">${g.visual || ''}${g.task ? `<div class="bg-slate-50 border rounded-lg px-3 py-2"><strong>TUGAS:</strong> ${g.task}</div>` : ''}<p class="font-medium text-slate-800">${g.text}</p></div></div>`;
+
+          if (matrixStartMap[num]) {
+            const g = matrixStartMap[num];
+            const headers = eqMatrixHeaders[g.mode];
+            const rowsHtml = Object.entries(g.items).map(([qNum, label]) => `
+              <tr>
+                <td><strong>${qNum}.</strong> ${label}</td>
+                ${[1,2,3,4,5].map(v => `<td><input type="radio" name="ans_${qNum}" value="${v}" aria-label="Nomor ${qNum} nilai ${v}"></td>`).join('')}
+              </tr>
+            `).join('');
+
+            container.innerHTML += `
+              <div class="eq-group-card space-y-4">
+                <span class="eq-group-badge">${g.badge}</span>
+                ${g.visual || ''}
+                ${g.task ? `<div class="bg-slate-50 border rounded-lg px-3.5 py-2.5 text-sm"><strong>TUGAS:</strong> ${g.task}</div>` : ''}
+                <p class="text-sm font-medium text-slate-800">${g.lead}</p>
+                <div class="eq-table-wrap overflow-x-auto">
+                  <table class="eq-matrix-table">
+                    <thead><tr><th></th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>`;
+            num = g.end;
+            continue;
           }
+
           const isPG = !!eqPGOptions[num];
           const labels = eqScaleLabels[getEQScaleType(num)];
           const promptText = eqPrompts[num] || '';
