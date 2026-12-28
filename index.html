@@ -626,18 +626,37 @@
 
     function renderMirrorTileSVG(mode) {
       let content = '';
-      if (mode === 'A') {
-        content = `<polygon points="22,20 38,20 30,35" fill="#0f172a"/><circle cx="28" cy="76" r="6" fill="#0f172a"/><line x1="56" y1="68" x2="82" y2="32" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
-      } else if (mode === 'B') {
-        content = `<circle cx="28" cy="26" r="6" fill="#0f172a"/><polygon points="22,62 38,62 30,78" fill="#0f172a"/><line x1="56" y1="52" x2="82" y2="78" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
-      } else if (mode === 'C') {
-        content = `<circle cx="74" cy="26" r="6" fill="#0f172a"/><polygon points="66,62 82,62 74,78" fill="#0f172a"/><line x1="22" y1="78" x2="52" y2="48" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
-      } else if (mode === 'D') {
-        content = `<circle cx="28" cy="26" r="6" fill="#0f172a"/><polygon points="66,22 66,38 82,30" fill="#0f172a"/><line x1="54" y1="54" x2="82" y2="78" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
-      } else {
-        content = `<polygon points="66,20 82,20 74,35" fill="#0f172a"/><circle cx="74" cy="76" r="6" fill="#0f172a"/><line x1="22" y1="24" x2="52" y2="56" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
-      }
+      if (mode === 'A') content = `<polygon points="22,20 38,20 30,35" fill="#0f172a"/><circle cx="28" cy="76" r="6" fill="#0f172a"/><line x1="56" y1="68" x2="82" y2="32" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
+      else if (mode === 'B') content = `<circle cx="28" cy="26" r="6" fill="#0f172a"/><polygon points="22,62 38,62 30,78" fill="#0f172a"/><line x1="56" y1="52" x2="82" y2="78" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
+      else if (mode === 'C') content = `<circle cx="74" cy="26" r="6" fill="#0f172a"/><polygon points="66,62 82,62 74,78" fill="#0f172a"/><line x1="22" y1="78" x2="52" y2="48" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
+      else if (mode === 'D') content = `<circle cx="28" cy="26" r="6" fill="#0f172a"/><polygon points="66,22 66,38 82,30" fill="#0f172a"/><line x1="54" y1="54" x2="82" y2="78" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
+      else content = `<polygon points="66,20 82,20 74,35" fill="#0f172a"/><circle cx="74" cy="76" r="6" fill="#0f172a"/><line x1="22" y1="24" x2="52" y2="56" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`;
       return `<svg viewBox="0 0 100 100" class="w-16 h-16 shrink-0 bg-white border border-slate-700 rounded">${content}</svg>`;
+    }
+
+    // Foto ke-1: Tabel Region 19-20
+    function renderIQRegionTable1920() {
+      const rows = [
+        ['Sumatra', '1.200', '1.020'],
+        ['Jawa', '2.500', '2.200'],
+        ['Kalimantan', '800', '720'],
+        ['Sulawesi', '600', '528'],
+        ['Papua', '300', '255']
+      ];
+      return `<div class="my-3 overflow-x-auto">
+        <table class="w-full max-w-xl text-sm border border-slate-300 bg-white rounded-lg overflow-hidden">
+          <thead class="bg-slate-100 text-slate-800">
+            <tr>
+              <th class="py-2 px-4 border-b border-r text-left">Region</th>
+              <th class="py-2 px-4 border-b border-r text-left">Target (karton)</th>
+              <th class="py-2 px-4 border-b text-left">Aktual (karton)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `<tr><td class="py-2 px-4 border-b border-r text-slate-800">${r[0]}</td><td class="py-2 px-4 border-b border-r text-slate-700">${r[1]}</td><td class="py-2 px-4 border-b text-slate-700">${r[2]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
     }
 
     function renderIQTriangles23() {
@@ -652,18 +671,23 @@
     }
 
     function renderBlockShapeSVG(cells, label) {
-      const rects = cells.map(([x,y]) => `<rect x="${x*18+12}" y="${y*18+8}" width="18" height="18" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>`).join('');
-      return `<div class="flex flex-col items-center gap-1"><svg viewBox="0 0 82 78" class="w-16 h-16 bg-white border rounded p-1">${rects}</svg>${label?`<span class="text-[11px] font-bold text-slate-700">${label}</span>`:''}</div>`;
+      const rects = cells.map(([x,y]) => `<rect x="${x*17+10}" y="${y*17+8}" width="17" height="17" fill="#475569" stroke="#ffffff" stroke-width="1"/>`).join('');
+      return `<div class="flex flex-col items-center gap-1.5">
+        <div class="w-24 h-24 border border-slate-300 rounded-xl bg-white flex items-center justify-center">
+          <svg viewBox="0 0 88 76" class="w-20 h-20">${rects}</svg>
+        </div>
+        ${label?`<span class="w-6 h-6 rounded-full border-2 border-[#0f294a] text-[#0f294a] text-xs font-bold flex items-center justify-center">${label}</span>`:''}
+      </div>`;
     }
 
-    // Foto ke-1: Soal T-polyomino (1,0), (0,1), (1,1), (2,1), (1,2)
+    // Foto ke-2: IQ 28 soal & pilihan A-E
     function renderIQRotation28() {
-      const base = [[1,0],[0,1],[1,1],[2,1],[1,2]];
-      const optA = [[1,0],[1,1],[0,2],[1,2],[2,2]];
-      const optB = [[0,0],[1,0],[2,0],[1,1],[1,2]];
-      const optC = [[1,0],[0,1],[1,1],[1,2],[2,2]];
-      const optD = [[1,0],[0,1],[1,1],[2,1],[2,2]];
-      const optE = [[0,0],[1,0],[0,1],[1,1],[1,2]];
+      const base = [[1,0],[2,0],[0,1],[1,1],[1,2]];
+      const optA = [[1,0],[0,1],[1,1],[2,1],[2,2]];
+      const optB = [[0,0],[1,0],[1,1],[2,1],[1,2]];
+      const optC = [[2,0],[0,1],[1,1],[2,1],[1,2]];
+      const optD = [[1,0],[0,1],[1,1],[1,2],[2,2]];
+      const optE = [[1,0],[0,1],[1,1],[2,1],[0,2]];
       const optDefs = [
         {k:'A', cells:optA},
         {k:'B', cells:optB},
@@ -671,9 +695,9 @@
         {k:'D', cells:optD},
         {k:'E', cells:optE}
       ];
-      return `<div class="my-3 space-y-2">
-        <div class="flex items-center gap-3">${renderBlockShapeSVG(base, 'Soal')}</div>
-        <div class="grid grid-cols-5 gap-2">${optDefs.map(o=>`<div class="border rounded-lg p-1.5 bg-slate-50 flex justify-center">${renderBlockShapeSVG(o.cells, o.k)}</div>`).join('')}</div>
+      return `<div class="my-3 space-y-3">
+        <div class="flex items-center gap-3">${renderBlockShapeSVG(base, '')}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${optDefs.map(o=>`<div class="flex justify-center">${renderBlockShapeSVG(o.cells, o.k)}</div>`).join('')}</div>
       </div>`;
     }
 
@@ -719,23 +743,35 @@
         {k:'E',cells:[[1,0],[1,1],[0,2],[1,2],[1,3]]}
       ];
       return `<div class="my-3 grid grid-cols-5 gap-2">${
-        shapes.map(s=>`<div class="border rounded-lg p-1.5 bg-white flex justify-center">${renderBlockShapeSVG(s.cells, s.k)}</div>`).join('')
+        shapes.map(s=>`<div class="flex justify-center">${renderBlockShapeSVG(s.cells, s.k)}</div>`).join('')
       }</div>`;
     }
 
-    // Foto ke-2: Jaring-jaring kubus A-E persis buku soal
+    // Foto ke-3: IQ 47 opsi B & C persis buku soal
     function renderIQCubeNet47() {
       const nets = [
-        {k:'A',boxes:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]]},
-        {k:'B',boxes:[[0,0],[0,1],[1,1],[2,1],[3,1]]},
-        {k:'C',boxes:[[1,0],[0,1],[1,1],[2,1],[3,1]]},
-        {k:'D',boxes:[[0,0],[2,0],[0,1],[1,1],[2,1]]},
+        {k:'A',boxes:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]},
+        {k:'B',boxes:[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]]},
+        {k:'C',boxes:[[2,0],[0,1],[1,1],[2,1],[3,1],[4,1]]},
+        {k:'D',boxes:[[0,0],[3,0],[0,1],[1,1],[2,1],[3,1]]},
         {k:'E',boxes:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]]}
       ];
-      return `<div class="my-3 grid grid-cols-5 gap-2">${
-        nets.map(n=>`<div class="border rounded-lg p-1.5 bg-white text-center"><svg viewBox="0 0 92 72" class="w-16 h-12 mx-auto">${
-          n.boxes.map(b=>`<rect x="${b[0]*16+8}" y="${b[1]*16+6}" width="16" height="16" fill="#dbeafe" stroke="#0f172a" stroke-width="1.3"/>`).join('')
-        }</svg><div class="text-[11px] font-bold mt-1">${n.k}</div></div>`).join('')
+      return `<div class="my-3 grid grid-cols-2 sm:grid-cols-5 gap-2">${
+        nets.map(n => {
+          const maxX = Math.max(...n.boxes.map(b => b[0])) + 1;
+          const maxY = Math.max(...n.boxes.map(b => b[1])) + 1;
+          const cell = 15;
+          const w = maxX * cell, h = maxY * cell;
+          const ox = Math.round((100 - w) / 2), oy = Math.round((64 - h) / 2);
+          return `<div class="flex flex-col items-center gap-1.5">
+            <div class="w-full h-20 border border-slate-300 rounded-xl bg-white flex items-center justify-center px-1">
+              <svg viewBox="0 0 100 64" class="w-full h-14">
+                ${n.boxes.map(b => `<rect x="${ox + b[0]*cell}" y="${oy + b[1]*cell}" width="${cell}" height="${cell}" fill="#dbeafe" stroke="#334155" stroke-width="1.2"/>`).join('')}
+              </svg>
+            </div>
+            <span class="w-6 h-6 rounded-full border-2 border-[#0f294a] text-[#0f294a] text-xs font-bold flex items-center justify-center">${n.k}</span>
+          </div>`;
+        }).join('')
       }</div>`;
     }
 
@@ -744,6 +780,8 @@
       9: renderIQArrowSeq9(),
       12: renderIQCompareTables12(),
       16: renderIQMirror16(),
+      19: renderIQRegionTable1920(),
+      20: renderIQRegionTable1920(),
       23: renderIQTriangles23(),
       27: renderIQSeq27(),
       28: renderIQRotation28(),
@@ -777,7 +815,7 @@
       }
     };
 
-    /* ==================== EQ VISUALS (TANPA PATCH BOTAK DI HIJAB) ==================== */
+    /* ==================== EQ VISUALS (HIJAB TERTUTUP PENUH + KOMIK SESUAI FOTO 4–8) ==================== */
     const eqSectionBanners = {
       1: {
         part: 'BAGIAN 1 • MENGENALI EMOSI',
@@ -791,93 +829,99 @@
 
     function svgPortrait(variant) {
       const ink = '#1e293b';
-      if (variant === 'hijab-neutral') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M18,162 C20,126 38,116 70,116 C102,116 120,126 122,162 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M32,96 C32,38 108,38 108,96 L118,144 C96,154 44,154 22,144 Z" fill="#4f789c" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="86" rx="26" ry="31" fill="#e5b89b" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M44,82 C44,50 96,50 96,82 C92,62 48,62 44,82 Z" fill="#4f789c"/>
-          <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
-          <path d="M51,75 Q58,72 64,75 M76,75 Q82,72 89,75" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
-          <line x1="60" y1="105" x2="80" y2="105" stroke="#9a5d48" stroke-width="2.4" stroke-linecap="round"/>
+      const hijabBase = (mouthSvg, browSvg, eyeSvg) => `
+        <svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M22,165 C24,132 42,122 70,122 C98,122 116,132 118,165 Z" fill="#e2e8f0" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M70,18 C108,18 118,54 118,98 L124,154 C98,162 42,162 16,154 L22,98 C22,54 32,18 70,18 Z" fill="#55799e" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M70,34 C94,34 102,62 99,98 C96,120 84,129 70,129 C56,129 44,120 41,98 C38,62 46,34 70,34 Z" fill="#c79e7a" stroke="${ink}" stroke-width="2.2"/>
+          <path d="M35,112 C48,136 92,136 105,112 C110,128 96,144 70,144 C44,144 30,128 35,112 Z" fill="#55799e" stroke="${ink}" stroke-width="2.2"/>
+          ${browSvg}
+          ${eyeSvg}
+          <path d="M70,84 L70,96 L65,98" fill="none" stroke="#7c4d3b" stroke-width="2" stroke-linecap="round"/>
+          ${mouthSvg}
         </svg>`;
+
+      if (variant === 'hijab-neutral') {
+        return hijabBase(
+          `<line x1="58" y1="111" x2="82" y2="111" stroke="#7c4d3b" stroke-width="2.8" stroke-linecap="round"/>`,
+          `<path d="M51,78 Q58,74 65,78 M75,78 Q82,74 89,78" fill="none" stroke="#3b2820" stroke-width="3" stroke-linecap="round"/>`,
+          `<ellipse cx="58" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="58" cy="88" r="2.6" fill="#2b1e16"/><ellipse cx="82" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="82" cy="88" r="2.6" fill="#2b1e16"/>`
+        );
       }
       if (variant === 'hijab-smile') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M18,162 C20,126 38,116 70,116 C102,116 120,126 122,162 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M32,96 C32,38 108,38 108,96 L118,144 C96,154 44,154 22,144 Z" fill="#4f789c" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="86" rx="26" ry="31" fill="#e5b89b" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M44,82 C44,50 96,50 96,82 C92,62 48,62 44,82 Z" fill="#4f789c"/>
-          <path d="M51,81 Q58,75 65,81 M75,81 Q82,75 89,81" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M51,73 Q58,68 64,73 M76,73 Q82,68 89,73" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
-          <path d="M58,100 Q70,113 82,100 Z" fill="#fff" stroke="#9a5d48" stroke-width="2.2"/>
-        </svg>`;
+        return hijabBase(
+          `<path d="M58,108 Q70,119 82,108" fill="none" stroke="#7c4d3b" stroke-width="3" stroke-linecap="round"/>`,
+          `<path d="M51,76 Q58,70 65,76 M75,76 Q82,70 89,76" fill="none" stroke="#3b2820" stroke-width="3" stroke-linecap="round"/>`,
+          `<ellipse cx="58" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="58" cy="88" r="2.6" fill="#2b1e16"/><ellipse cx="82" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="82" cy="88" r="2.6" fill="#2b1e16"/>`
+        );
       }
       if (variant === 'hijab-beam') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M18,162 C20,126 38,116 70,116 C102,116 120,126 122,162 Z" fill="#f1f5f9" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M32,96 C32,38 108,38 108,96 L118,144 C96,154 44,154 22,144 Z" fill="#4f789c" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="86" rx="26" ry="31" fill="#e5b89b" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M44,82 C44,50 96,50 96,82 C92,62 48,62 44,82 Z" fill="#4f789c"/>
-          <path d="M51,80 Q58,74 65,80 M75,80 Q82,74 89,80" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M55,99 Q70,116 85,99 Z" fill="#fff" stroke="#9a5d48" stroke-width="2"/>
-        </svg>`;
+        return hijabBase(
+          `<path d="M56,106 Q70,124 84,106 Z" fill="#fff" stroke="#7c4d3b" stroke-width="2.4"/>`,
+          `<path d="M51,74 Q58,68 65,74 M75,74 Q82,68 89,74" fill="none" stroke="#3b2820" stroke-width="3" stroke-linecap="round"/>`,
+          `<path d="M52,88 Q58,82 64,88 M76,88 Q82,82 88,88" fill="none" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`
+        );
+      }
+      if (variant === 'hijab-tired') {
+        return hijabBase(
+          `<path d="M60,114 Q70,110 80,114" fill="none" stroke="#7c4d3b" stroke-width="2.6" stroke-linecap="round"/>`,
+          `<path d="M51,81 Q58,79 65,83 M75,83 Q82,79 89,81" fill="none" stroke="#3b2820" stroke-width="2.6" stroke-linecap="round"/>`,
+          `<path d="M52,90 L64,90 M76,90 L88,90" stroke="#2b1e16" stroke-width="2.5" stroke-linecap="round"/><path d="M52,94 Q58,97 64,94 M76,94 Q82,97 88,94" fill="none" stroke="#7c4d3b" stroke-width="1.4"/>`
+        );
       }
       if (variant === 'senior-neutral') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#f1f5f9" stroke="${ink}" stroke-width="2.5"/>
-          <polygon points="64,120 76,120 79,162 61,162" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b47e63" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#64748b"/>
-          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
-          <line x1="51" y1="74" x2="64" y2="74" stroke="${ink}" stroke-width="2.2"/>
-          <line x1="76" y1="74" x2="89" y2="74" stroke="${ink}" stroke-width="2.2"/>
-          <line x1="59" y1="104" x2="81" y2="104" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#334155" stroke="${ink}" stroke-width="2.5"/>
+          <polygon points="65,122 75,122 78,165 62,165" fill="#ca8a04" stroke="${ink}" stroke-width="1.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#c79b78" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#475569"/>
+          <rect x="48" y="79" width="19" height="13" rx="2" fill="none" stroke="${ink}" stroke-width="2"/>
+          <rect x="73" y="79" width="19" height="13" rx="2" fill="none" stroke="${ink}" stroke-width="2"/>
+          <line x1="67" y1="85" x2="73" y2="85" stroke="${ink}" stroke-width="2"/>
+          <circle cx="57.5" cy="85.5" r="2.6" fill="${ink}"/><circle cx="82.5" cy="85.5" r="2.6" fill="${ink}"/>
+          <line x1="59" y1="106" x2="81" y2="106" stroke="#6b4432" stroke-width="2.5" stroke-linecap="round"/>
         </svg>`;
       }
       if (variant === 'senior-smirk') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#f1f5f9" stroke="${ink}" stroke-width="2.5"/>
-          <polygon points="64,120 76,120 79,162 61,162" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b47e63" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#64748b"/>
-          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#d8c3a5" stroke="${ink}" stroke-width="2.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#c79b78" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#334155"/>
+          <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
           <line x1="51" y1="75" x2="64" y2="73" stroke="${ink}" stroke-width="2.2"/>
           <path d="M76,71 Q82,66 89,71" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M60,104 Q72,107 82,100" fill="none" stroke="#5c3a2c" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M59,104 Q70,111 82,102" fill="none" stroke="#6b4432" stroke-width="2.5" stroke-linecap="round"/>
         </svg>`;
       }
       if (variant === 'man-neutral') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#bfd3e6" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b38067" stroke="${ink}" stroke-width="2.5"/>
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#a87c63" stroke="${ink}" stroke-width="2.5"/>
           <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
-          <circle cx="58" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="82" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+          <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
           <path d="M51,74 Q58,71 64,74 M76,74 Q82,71 89,74" fill="none" stroke="${ink}" stroke-width="2"/>
-          <line x1="60" y1="104" x2="80" y2="104" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M60,104 Q70,109 80,104" fill="none" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
         </svg>`;
       }
       if (variant === 'man-concerned') {
-        return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-          <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#bfd3e6" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b38067" stroke="${ink}" stroke-width="2.5"/>
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
+          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#a87c63" stroke="${ink}" stroke-width="2.5"/>
           <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
-          <circle cx="58" cy="82" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="82" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
-          <path d="M51,74 L64,77 M89,74 L76,77" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
-          <path d="M60,106 Q70,101 80,106" fill="none" stroke="#5c3a2c" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="58" cy="83" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="83" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
+          <path d="M51,74 L64,78 M89,74 L76,78" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="60" y1="106" x2="80" y2="106" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
         </svg>`;
       }
-      return `<svg viewBox="0 0 140 165" class="w-32 h-36 mx-auto">
-        <path d="M16,162 C18,124 38,116 70,116 C102,116 122,124 124,162 Z" fill="#bfd3e6" stroke="${ink}" stroke-width="2.5"/>
-        <ellipse cx="70" cy="84" rx="28" ry="34" fill="#b38067" stroke="${ink}" stroke-width="2.5"/>
+      return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+        <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
+        <ellipse cx="70" cy="84" rx="28" ry="34" fill="#a87c63" stroke="${ink}" stroke-width="2.5"/>
         <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
-        <circle cx="58" cy="82" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="82" r="2.2" fill="${ink}"/>
-        <circle cx="82" cy="82" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="82" r="2.2" fill="${ink}"/>
+        <circle cx="58" cy="83" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
+        <circle cx="82" cy="83" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
         <path d="M50,71 Q58,66 65,72 M75,72 Q82,66 90,71" fill="none" stroke="${ink}" stroke-width="2.2"/>
         <ellipse cx="70" cy="105" rx="6" ry="4" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
       </svg>`;
@@ -900,13 +944,17 @@
     function renderStoreComic46() {
       return `<div class="border-2 border-slate-700 rounded-xl overflow-hidden bg-[#efe8d8]">
         <div class="relative p-4 space-y-3">
-          <div class="h-24 bg-[#e8d5b5] grid grid-cols-8 gap-1.5 p-2.5 rounded border border-amber-900/20">
-            <div class="bg-red-500 rounded-sm"></div><div class="bg-blue-500 rounded-sm"></div><div class="bg-emerald-500 rounded-sm"></div><div class="bg-amber-400 rounded-sm"></div>
-            <div class="bg-purple-500 rounded-sm"></div><div class="bg-sky-500 rounded-sm"></div><div class="bg-rose-400 rounded-sm"></div><div class="bg-teal-500 rounded-sm"></div>
+          <div class="h-20 bg-[#e8d5b5] grid grid-cols-10 gap-1.5 p-2 rounded border border-amber-900/20">
+            <div class="bg-blue-500 rounded-sm"></div><div class="bg-red-500 rounded-sm"></div><div class="bg-emerald-500 rounded-sm"></div><div class="bg-amber-400 rounded-sm"></div>
+            <div class="bg-purple-500 rounded-sm"></div><div class="bg-amber-500 rounded-sm"></div><div class="bg-sky-500 rounded-sm"></div><div class="bg-rose-400 rounded-sm"></div>
+            <div class="bg-teal-500 rounded-sm"></div><div class="bg-indigo-400 rounded-sm"></div>
           </div>
           <div class="flex items-end justify-between gap-3 pt-1">
-            <div class="text-center shrink-0">
+            <div class="flex flex-col items-center shrink-0">
               ${svgPortrait('man-neutral')}
+              <div class="w-16 h-10 bg-white border-2 border-slate-800 rounded-sm -mt-6 flex flex-col justify-center gap-1 px-2">
+                <span class="h-0.5 bg-slate-300 w-full"></span><span class="h-0.5 bg-slate-300 w-4/5"></span>
+              </div>
               <span class="inline-block text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1">SE</span>
             </div>
             <div class="bg-white border-2 border-slate-800 rounded-lg px-4 py-2.5 text-xs font-medium text-slate-900 shadow max-w-xs self-center">
@@ -930,9 +978,10 @@
             <div class="flex items-end gap-2 h-24 px-2">
               <div class="flex-1 bg-blue-300 h-6"></div>
               <div class="flex-1 bg-blue-400 h-9"></div>
-              <div class="flex-1 bg-blue-500 h-12"></div>
-              <div class="flex-1 bg-blue-600 h-16"></div>
-              <div class="flex-1 bg-emerald-600 h-20"></div>
+              <div class="flex-1 bg-blue-400 h-8"></div>
+              <div class="flex-1 bg-blue-500 h-14"></div>
+              <div class="flex-1 bg-blue-600 h-18"></div>
+              <div class="flex-1 bg-emerald-600 h-24"></div>
             </div>
           </div>
           <div class="md:col-span-8 flex flex-col items-end gap-2">
@@ -940,8 +989,8 @@
               "Siap, Pak. Nanti kami usahakan."
             </div>
             <div class="flex items-end justify-around w-full pt-1">
-              <div class="text-center">${svgPortrait('senior-smirk')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1">Direktur</div></div>
-              <div class="text-center">${svgPortrait('man-concerned')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1">ASM</div></div>
+              <div class="text-center">${svgPortrait('senior-neutral')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">Direktur</div></div>
+              <div class="text-center">${svgPortrait('man-concerned')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">ASM</div></div>
             </div>
           </div>
         </div>
@@ -959,12 +1008,18 @@
       </div>`;
     }
 
-    // EQ 26: SE tidak terlalu marah (concerned), ASS netral, tanpa tabrakan teks
+    // Foto ke-7: EQ 26 komik 2 frame
     function renderComic26() {
       return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2">
         <div class="border-2 border-slate-800 bg-[#f1efe9] p-3 relative flex flex-col justify-between gap-2">
           <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5 self-start">Pagi • merencanakan kunjungan</span>
-          <div class="text-center">${svgPortrait('senior-neutral')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">ASS</div></div>
+          <div class="flex items-end justify-center gap-3">
+            <div class="w-20 h-14 bg-slate-200 border-2 border-slate-800 rounded grid grid-cols-3 gap-0.5 p-1">
+              <span class="bg-white border border-slate-400"></span><span class="bg-white border border-slate-400"></span><span class="bg-white border border-slate-400"></span>
+              <span class="bg-white border border-slate-400"></span><span class="bg-white border border-slate-400"></span><span class="bg-white border border-slate-400"></span>
+            </div>
+            <div class="text-center">${svgPortrait('senior-smirk')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">ASS</div></div>
+          </div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
         </div>
         <div class="border-2 border-slate-800 bg-[#e2e8f0] p-3 relative flex flex-col justify-between gap-2">
@@ -978,13 +1033,13 @@
       </div>`;
     }
 
-    // Foto ke-4: EQ 32 frame 1 & 2 sama-sama gembira/senyum (bukan datar)
+    // Foto ke-4: EQ 32 frame 1 & 2 gembira/senyum
     function renderComic32() {
       return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2">
         <div class="border-2 border-slate-800 bg-[#fdf3d7] p-3 relative flex flex-col justify-between gap-2">
           <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5 self-start">Makan siang perayaan target</span>
           <div class="text-center text-xs tracking-widest text-amber-600 font-bold">✦ ✧ ✦ ✧ ✦</div>
-          <div class="flex justify-center">${svgPortrait('hijab-smile')}</div>
+          <div class="flex justify-center">${svgPortrait('hijab-beam')}</div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
         </div>
         <div class="border-2 border-slate-800 bg-[#e5edf5] p-3 relative flex flex-col justify-between gap-2">
@@ -1040,41 +1095,57 @@
       </div>`;
     }
 
-    // Foto ke-3: EQ 51-54 komik 3 frame persis buku soal
+    // Foto ke-8: EQ 51-54 komik 3 frame
     function renderPresentationComic5154() {
       return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-        <div class="border-2 border-slate-800 bg-white p-3 relative flex flex-col justify-between gap-2">
+        <div class="border-2 border-slate-800 bg-[#e8ece8] p-3 relative flex flex-col justify-between gap-2">
           <div>
-            <span class="inline-block bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 mb-1.5">Presentasi di depan Presiden Direktur</span>
+            <span class="inline-block bg-[#d9c99b] border border-slate-800 text-[10px] font-bold px-2 py-0.5 mb-1.5">Presentasi di depan Presiden Direktur</span>
             <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"...jadi target kuartal depan naik 25%."</div>
           </div>
           <div class="flex items-end justify-between gap-1">
-            <div class="text-center">${svgPortrait('hijab-smile')}<div class="text-[10px] font-bold bg-slate-100 border px-1.5 py-0.5 rounded mt-1 inline-block">RSM</div></div>
-            <div class="flex items-end gap-1 h-14 px-1">
-              <span class="w-2.5 bg-blue-300 h-5"></span><span class="w-2.5 bg-blue-400 h-7"></span><span class="w-2.5 bg-blue-500 h-9"></span><span class="w-2.5 bg-blue-600 h-12"></span><span class="w-2.5 bg-emerald-600 h-14"></span>
+            <div class="text-center">${svgPortrait('man-neutral')}<div class="text-[10px] font-bold bg-white border px-1.5 py-0.5 rounded mt-1 inline-block">RSM</div></div>
+            <div class="bg-white border border-slate-700 p-1.5 flex items-end gap-1 h-16">
+              <span class="w-2 bg-blue-300 h-5"></span><span class="w-2 bg-blue-400 h-8"></span><span class="w-2 bg-blue-400 h-7"></span><span class="w-2 bg-blue-500 h-10"></span><span class="w-2 bg-blue-600 h-12"></span><span class="w-2 bg-emerald-600 h-14"></span>
             </div>
           </div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
         </div>
-        <div class="border-2 border-slate-800 bg-white p-3 relative flex flex-col justify-between gap-2">
+        <div class="border-2 border-slate-800 bg-[#e8ece8] p-3 relative flex flex-col justify-between gap-2">
           <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"Angka ini tidak masuk akal. Dari mana dasarnya?"</div>
-          <div class="text-center">${svgPortrait('senior-neutral')}<div class="text-[10px] font-bold bg-slate-100 border px-1.5 py-0.5 rounded mt-1 inline-block">Presdir</div></div>
+          <div class="text-center">${svgPortrait('senior-neutral')}<div class="text-[10px] font-bold bg-white border px-1.5 py-0.5 rounded mt-1 inline-block">Presdir</div></div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
         </div>
-        <div class="border-2 border-slate-800 bg-white p-3 relative flex flex-col justify-between gap-2">
+        <div class="border-2 border-slate-800 bg-[#e8ece8] p-3 relative flex flex-col justify-between gap-2">
           <div>
-            <span class="inline-block bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 mb-1.5">Ruangan hening</span>
-            <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"Semua orang melihat saya..."</div>
+            <span class="inline-block bg-[#d9c99b] border border-slate-800 text-[10px] font-bold px-2 py-0.5 mb-1.5">Ruangan hening</span>
+            <div class="bg-white border-2 border-slate-800 rounded-full px-3 py-2 text-xs italic text-center">"Semua orang melihat saya..."</div>
           </div>
-          <div class="text-center">${svgPortrait('man-concerned')}<div class="text-[10px] font-bold bg-slate-100 border px-1.5 py-0.5 rounded mt-1 inline-block">RSM</div></div>
+          <div class="text-center relative">
+            <span class="inline-block w-2 h-2 rounded-full border border-slate-700 bg-white mb-0.5"></span>
+            ${svgPortrait('man-concerned')}
+            <div class="text-[10px] font-bold bg-white border px-1.5 py-0.5 rounded mt-1 inline-block">RSM</div>
+          </div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
         </div>
       </div>`;
     }
 
+    // EQ 21 & 31: Body map dengan lengan/tangan lengkap
     function renderBodyMap(points) {
       return `<div class="bg-slate-50 border rounded-lg p-3 my-2 flex flex-col sm:flex-row items-center gap-4">
-        <svg viewBox="0 0 100 140" class="w-24 h-32 shrink-0"><circle cx="50" cy="24" r="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><rect x="30" y="40" width="40" height="52" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><rect x="33" y="94" width="14" height="38" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><rect x="53" y="94" width="14" height="38" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><circle cx="50" cy="24" r="6" fill="#ef4444" opacity="0.8"/><circle cx="50" cy="62" r="9" fill="#f59e0b" opacity="0.85"/></svg>
+        <svg viewBox="0 0 130 145" class="w-28 h-32 shrink-0">
+          <circle cx="65" cy="22" r="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <rect x="44" y="38" width="42" height="54" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <path d="M44,46 L22,78 L30,84 L46,60" fill="#cbd5e1" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="24" cy="83" r="5" fill="#d8b49c" stroke="#334155" stroke-width="1.6"/>
+          <path d="M86,46 L108,78 L100,84 L84,60" fill="#cbd5e1" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="106" cy="83" r="5" fill="#d8b49c" stroke="#334155" stroke-width="1.6"/>
+          <rect x="47" y="94" width="15" height="40" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <rect x="68" y="94" width="15" height="40" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <circle cx="65" cy="22" r="6" fill="#ef4444" opacity="0.85"/>
+          <circle cx="65" cy="62" r="9" fill="#f59e0b" opacity="0.85"/>
+        </svg>
         <ul class="text-xs space-y-1.5 text-slate-700">${points.map(p=>`<li>• <strong>${p.area}:</strong> ${p.desc}</li>`).join('')}</ul>
       </div>`;
     }
@@ -1198,7 +1269,7 @@
     };
 
     const eqItemVisuals = {
-      7: renderFilmstripPure([svgPortrait('hijab-beam'), svgPortrait('hijab-smile'), svgPortrait('hijab-neutral')]),
+      7: renderFilmstripPure([svgPortrait('hijab-beam'), svgPortrait('hijab-smile'), svgPortrait('hijab-tired')]),
       11: renderWhatsAppCard('DISTRIBUTOR • WHATSAPP', 'Iya, Pak, programnya bagus sekali. Cuma memang gudang kami sekarang lagi penuh ya, Pak. Nanti kalau sudah longgar saya kabari.'),
       15: renderFilmstripPure([svgPortrait('man-neutral'), svgPortrait('man-surprised'), svgPortrait('man-concerned')]),
       19: renderWhatsAppCard('SE • WHATSAPP KE ASM', 'Gpp, Pak, saya bisa kok pegang area tambahan itu. Toh selama ini juga sudah biasa lembur.'),
@@ -1288,7 +1359,7 @@
       { q: 'Sebuah mobil boks menempuh 150 km dalam 2,5 jam. Dengan kecepatan yang sama, berapa menit yang dibutuhkan untuk menempuh 84 km?', opts: { A:'70 menit', B:'75 menit', C:'80 menit', D:'84 menit', E:'90 menit' } },
       { q: 'PENULIS : NASKAH = ARSITEK : ...', opts: { A:'gedung', B:'tukang', C:'semen', D:'rancangan', E:'kota' } },
       { q: 'Region mana yang persentase pencapaian targetnya paling tinggi?', opts: { A:'Jawa', B:'Sulawesi', C:'Sumatra', D:'Papua', E:'Kalimantan' } },
-      { q: 'Berapa selisih antara total target dan total aktual kelima region?', opts: { A:'577', B:'597', C:'657', D:'677', E:'687' } },
+      { q: 'Gunakan tabel pada soal 19. Berapa selisih antara total target dan total aktual kelima region?', opts: { A:'577', B:'597', C:'657', D:'677', E:'687' } },
       { q: 'Pilih kata yang paling SAMA artinya dengan kata AMBIGU.', opts: { A:'tegas', B:'ragu-ragu', C:'rumit', D:'tersirat', E:'bermakna ganda' } },
       { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 4 | 9 | 19 | 39 | ? ]', opts: { A:'59', B:'69', C:'78', D:'79', E:'80' } },
       { q: 'Berapa banyak segitiga yang terdapat pada gambar berikut?', opts: { A:'4', B:'5', C:'6', D:'7', E:'8' } },
