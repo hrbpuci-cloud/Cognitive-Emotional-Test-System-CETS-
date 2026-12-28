@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asesmen IQ &amp; EQ Bentuk B (GitHub Pages Only)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .hidden { display: none; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 1. HALAMAN LOGIN -->
+  <div id="view-login" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md border border-gray-100">
+      <h1 class="text-2xl font-bold text-gray-800 text-center mb-2">Portal Asesmen</h1>
+      <p class="text-sm text-gray-500 text-center mb-4">Mode GitHub Pages (Tanpa Apps Script)</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 mb-4 space-y-1">
+        <div><strong>Organizer:</strong> ID <code>admin</code> / PW <code>admin123</code></div>
+        <div><strong>Peserta:</strong> ID <code>user01</code> / PW <code>12345</code></div>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">ID Pengguna</label>
+          <input type="text" id="login-id" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan ID">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input type="password" id="login-pw" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan Password">
+        </div>
+        <div id="login-error" class="text-red-500 text-sm hidden"></div>
+        <button onclick="handleLogin()" id="btn-login" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HALAMAN WELCOME USER -->
+  <div id="view-welcome" class="hidden flex-1 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-2xl flex justify-end mb-3">
+      <button onclick="handleLogout()" class="text-sm text-red-600 bg-red-50 hover:bg-red-100 px-4 py-1.5 rounded-lg font-semibold transition">Log Out</button>
+    </div>
+    <div class="bg-white p-10 rounded-xl shadow-md w-full max-w-2xl text-center border border-gray-100">
+      <h1 class="text-3xl font-bold text-gray-800 mb-4">Selamat datang, <span id="welcome-name" class="text-blue-600"></span>!</h1>
+      <p class="text-gray-600 text-lg mb-8 leading-relaxed">
+        "Tes ini bertujuan untuk memetakan kemampuan berpikir logis (IQ) sekaligus memahami kecerdasan dalam mengelola emosi dan relasi (EQ) melalui tes yang terstruktur."
+      </p>
+      <button onclick="showSection('view-menu')" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-blue-700 transition shadow">
+        Mulai Asesmen
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. HALAMAN MENU TES IQ & EQ -->
+  <div id="view-menu" class="hidden max-w-4xl mx-auto w-full p-6 space-y-10 my-6">
+    <div class="flex justify-between items-center bg-white px-6 py-4 rounded-xl shadow-sm border border-gray-100">
+      <div class="text-sm text-gray-600">Peserta: <strong id="menu-user-name" class="text-gray-800"></strong></div>
+      <button onclick="handleLogout()" class="text-sm text-red-600 bg-red-50 hover:bg-red-100 px-4 py-1.5 rounded-lg font-semibold transition">Log Out</button>
+    </div>
+
+    <div class="bg-white p-8 rounded-xl shadow-md border-l-4 border-blue-600">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Bagian 1 • Bentuk B</span>
+          <h2 class="text-2xl font-bold text-gray-800 mt-2">Tes Kemampuan Kognitif (IQ)</h2>
+        </div>
+        <span id="badge-iq" class="text-sm font-medium text-gray-500"></span>
+      </div>
+      <div class="flex gap-6 text-gray-600 mb-6">
+        <div><strong>Durasi:</strong> 15 menit</div>
+        <div><strong>Jumlah Soal:</strong> 50 soal</div>
+      </div>
+      <p class="text-sm text-gray-500 mb-6">Mengukur kemampuan verbal, matematika &amp; logika, serta spasial &amp; pola. Rekaman kamera &amp; layar dapat diunduh otomatis saat tes selesai.</p>
+      <button id="btn-start-iq" onclick="openConsentModal('IQ')" class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition">
+        Mulai Asesmen IQ
+      </button>
+    </div>
+
+    <div class="bg-white p-8 rounded-xl shadow-md border-l-4 border-emerald-600">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Bagian 2 • Bentuk B</span>
+          <h2 class="text-2xl font-bold text-gray-800 mt-2">Tes Kecerdasan Emosi (EQ)</h2>
+        </div>
+        <span id="badge-eq" class="text-sm font-medium text-gray-500"></span>
+      </div>
+      <div class="flex gap-6 text-gray-600 mb-6">
+        <div><strong>Durasi:</strong> ±40 menit</div>
+        <div><strong>Jumlah Jawaban:</strong> 62 nomor</div>
+      </div>
+      <p class="text-sm text-gray-500 mb-6">Mengukur kemampuan mengenali, menggunakan, memahami, dan mengelola emosi dalam konteks penjualan.</p>
+      <button id="btn-start-eq" onclick="openConsentModal('EQ')" class="bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-emerald-700 transition">
+        Mulai Asesmen EQ
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL PERSETUJUAN -->
+  <div id="modal-consent" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">
+      <h3 class="text-xl font-bold text-gray-800 mb-2">Persetujuan Aturan Ujian &amp; Perekaman</h3>
+      <p class="text-sm text-gray-600 mb-4">Sebelum memulai <strong id="consent-test-name"></strong>, Anda wajib menyetujui ketentuan berikut:</p>
+      <ul class="text-sm text-gray-700 list-disc pl-5 space-y-2 mb-5 bg-amber-50 border border-amber-200 p-4 rounded-lg">
+        <li>Sistem meminta izin <strong>Kamera (wajah)</strong> dan <strong>Bagikan Layar</strong> (opsional jika dibatalkan, namun disarankan aktif).</li>
+        <li>Layar masuk ke mode <strong>Layar Penuh (Fullscreen)</strong>.</li>
+        <li>Keluar dari tab/jendela sebanyak <strong>3 kali</strong> akan otomatis mensubmit tes.</li>
+      </ul>
+      <label class="flex items-start gap-3 mb-5 cursor-pointer">
+        <input type="checkbox" id="chk-consent" class="w-4 h-4 mt-1 text-blue-600">
+        <span class="text-sm text-gray-800 font-medium">Saya menyetujui ketentuan perekaman &amp; aturan tes.</span>
+      </label>
+      <div id="consent-error" class="text-red-600 text-sm mb-3 hidden bg-red-50 border border-red-200 p-3 rounded-lg"></div>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConsentModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">Batal</button>
+        <button id="btn-agree-start" onclick="approveAndStartTest()" class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">Setuju &amp; Mulai Tes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY PELANGGARAN -->
+  <div id="overlay-violation" class="hidden fixed inset-0 bg-red-900 bg-opacity-95 flex items-center justify-center p-6 z-50 text-white text-center">
+    <div class="max-w-md space-y-4">
+      <div class="text-5xl">⚠️</div>
+      <h2 class="text-2xl font-bold">Peringatan! Anda Keluar dari Halaman Tes</h2>
+      <div class="bg-red-800 px-4 py-2 rounded-lg font-bold text-lg">Pelanggaran: <span id="violation-count">0</span> / 3</div>
+      <button onclick="resumeFromViolation()" class="bg-white text-red-800 px-6 py-2.5 rounded-lg font-bold hover:bg-red-50 transition">Kembali ke Tes &amp; Layar Penuh</button>
+    </div>
+  </div>
+
+  <!-- 4. HALAMAN PENGERJAAN TES -->
+  <div id="view-test" class="hidden max-w-4xl mx-auto w-full p-4 my-6">
+    <div class="sticky top-0 bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-3 z-10 mb-6 border border-gray-200">
+      <div class="flex items-center gap-3">
+        <h2 id="test-title" class="text-lg md:text-xl font-bold text-gray-800"></h2>
+        <span class="flex items-center gap-1.5 text-xs font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> REC LOKAL
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-semibold text-gray-500">Pelanggaran: <strong id="header-violation" class="text-red-600">0/3</strong></span>
+        <div class="bg-red-50 text-red-600 px-4 py-1.5 rounded-lg font-mono font-bold text-lg" id="test-timer">00:00</div>
+      </div>
+    </div>
+
+    <div id="questions-container" class="space-y-6"></div>
+
+    <div class="mt-8 bg-white p-6 rounded-xl shadow-md border border-gray-200 text-center">
+      <button id="btn-submit-bottom" onclick="submitCurrentTest(false)" class="bg-blue-600 text-white px-10 py-3 rounded-lg font-bold text-lg hover:bg-blue-700 transition shadow">
+        Submit Jawaban
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. HALAMAN KONFIRMASI SUBMIT -->
+  <div id="view-submitted" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="bg-white p-10 rounded-xl shadow-md w-full max-w-lg text-center space-y-4">
+      <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl">✓</div>
+      <h2 class="text-2xl font-bold text-gray-800">Tes Telah Disubmit</h2>
+      <p class="text-gray-600 text-sm">Hasil tersimpan di penyimpanan lokal browser (<code>localStorage</code>). Unduh file rekaman jika diperlukan untuk arsip organizer.</p>
+      <div id="download-links" class="flex flex-wrap justify-center gap-2"></div>
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="showSection('view-menu')" class="bg-gray-800 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-gray-900">Kembali ke Menu</button>
+        <button onclick="handleLogout()" class="bg-red-50 text-red-600 px-6 py-2.5 rounded-lg font-semibold hover:bg-red-100">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. HALAMAN DASHBOARD ORGANIZER -->
+  <div id="view-organizer" class="hidden max-w-6xl mx-auto w-full p-6 my-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Dashboard Organizer (GitHub Pages Only)</h1>
+        <p class="text-sm text-gray-500">Data tersimpan di browser lokal perangkat ini</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportResultsJSON()" class="text-sm text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-lg font-semibold">Export JSON</button>
+        <button onclick="resetLocalResults()" class="text-sm text-amber-700 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-lg font-semibold">Reset Data Lokal</button>
+        <button onclick="handleLogout()" class="text-sm text-red-600 bg-red-50 hover:bg-red-100 px-4 py-2 rounded-lg font-semibold">Log Out</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div class="text-xs text-gray-500 font-semibold uppercase">Total Peserta Submit</div>
+        <div id="org-stat-total" class="text-2xl font-bold text-gray-800 mt-1">0</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-blue-100">
+        <div class="text-xs text-blue-600 font-semibold uppercase">Rata-rata Perkiraan IQ</div>
+        <div id="org-stat-iq" class="text-2xl font-bold text-blue-700 mt-1">-</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+        <div class="text-xs text-emerald-600 font-semibold uppercase">Rata-rata Total EQ (/124)</div>
+        <div id="org-stat-eq" class="text-2xl font-bold text-emerald-700 mt-1">-</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+      <div class="p-4 border-b bg-gray-50">
+        <input type="text" id="org-search" onkeyup="renderOrganizerTable()" placeholder="Cari Nama atau ID peserta..." class="w-full max-w-sm px-4 py-2 border rounded-lg text-sm">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-gray-100 text-gray-700 text-xs uppercase">
+            <tr>
+              <th class="p-4">ID</th>
+              <th class="p-4">Nama Peserta</th>
+              <th class="p-4">IQ</th>
+              <th class="p-4">EQ</th>
+              <th class="p-4 text-center">Status</th>
+              <th class="p-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="organizer-table-body" class="divide-y divide-gray-200 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL -->
+  <div id="modal-detail" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-4xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-xl font-bold text-gray-800">Detail Hasil: <span id="detail-nama" class="text-blue-600"></span></h3>
+        <button onclick="document.getElementById('modal-detail').classList.add('hidden')" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-blue-50 p-4 rounded-lg">
+          <h4 class="font-bold text-blue-800 mb-2">Hasil Tes IQ (Bentuk B)</h4>
+          <div id="detail-iq-info" class="text-sm space-y-1 text-gray-700"></div>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-lg">
+          <h4 class="font-bold text-emerald-800 mb-2">Hasil Tes EQ (Bentuk B)</h4>
+          <div id="detail-eq-info" class="text-sm space-y-1 text-gray-700"></div>
+        </div>
+      </div>
+      <div class="w-full max-w-md mx-auto">
+        <canvas id="spiderChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'asesmen_iq_eq_results_v1';
+    const USERS = [
+      { id: 'admin', password: 'admin123', nama: 'Organizer', role: 'organizer' },
+      { id: 'user01', password: '12345', nama: 'Peserta 01', role: 'user' },
+      { id: 'user02', password: '12345', nama: 'Peserta 02', role: 'user' }
+    ];
+
+    const MAX_VIOLATIONS = 3;
+    let currentUser = null, currentTestType = null, pendingTestType = null;
+    let timerInterval = null, spiderChartInstance = null, organizerRecords = [];
+    let camStream = null, camRecorder = null, camChunks = [];
+    let screenStream = null, screenRecorder = null, screenChunks = [];
+    let violationCount = 0, testActive = false;
+
+    function loadStore() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveStore(store) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    document.addEventListener('visibilitychange', () => { if (testActive && document.hidden) registerViolation(); });
+    window.addEventListener('blur', () => { if (testActive) registerViolation(); });
+
+    function showSection(sectionId) {
+      ['view-login','view-welcome','view-menu','view-test','view-submitted','view-organizer'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(sectionId).classList.remove('hidden');
+    }
+
+    function handleLogin() {
+      const id = document.getElementById('login-id').value.trim();
+      const pw = document.getElementById('login-pw').value.trim();
+      const errEl = document.getElementById('login-error');
+      const found = USERS.find(u => u.id === id && u.password === pw);
+      if (!found) {
+        errEl.innerText = 'ID atau Password tidak valid.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      const store = loadStore();
+      const rec = store[found.id] || {};
+      currentUser = { ...found, doneIQ: !!rec.iq, doneEQ: !!rec.eq };
+      if (found.role === 'organizer') {
+        showSection('view-organizer');
+        loadOrganizerDashboard();
+      } else {
+        document.getElementById('welcome-name').innerText = found.nama;
+        document.getElementById('menu-user-name').innerText = `${found.nama} (${found.id})`;
+        updateMenuBadges();
+        showSection('view-welcome');
+      }
+    }
+
+    function handleLogout() {
+      testActive = false;
+      clearInterval(timerInterval);
+      stopAllStreams();
+      exitFullscreenSafe();
+      currentUser = null;
+      document.getElementById('login-pw').value = '';
+      showSection('view-login');
+    }
+
+    function updateMenuBadges() {
+      const iqBadge = document.getElementById('badge-iq'), eqBadge = document.getElementById('badge-eq');
+      const btnIQ = document.getElementById('btn-start-iq'), btnEQ = document.getElementById('btn-start-eq');
+      iqBadge.innerText = currentUser.doneIQ ? '✓ Sudah Disubmit' : 'Belum Dikerjakan';
+      btnIQ.disabled = !!currentUser.doneIQ;
+      btnIQ.className = currentUser.doneIQ ? 'bg-gray-300 text-gray-600 px-6 py-2.5 rounded-lg font-semibold cursor-not-allowed' : 'bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition';
+      eqBadge.innerText = currentUser.doneEQ ? '✓ Sudah Disubmit' : 'Belum Dikerjakan';
+      btnEQ.disabled = !!currentUser.doneEQ;
+      btnEQ.className = currentUser.doneEQ ? 'bg-gray-300 text-gray-600 px-6 py-2.5 rounded-lg font-semibold cursor-not-allowed' : 'bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-emerald-700 transition';
+    }
+
+    function registerViolation() {
+      if (!testActive) return;
+      violationCount++;
+      document.getElementById('violation-count').innerText = violationCount;
+      document.getElementById('header-violation').innerText = `${violationCount}/${MAX_VIOLATIONS}`;
+      if (violationCount >= MAX_VIOLATIONS) {
+        document.getElementById('overlay-violation').classList.add('hidden');
+        submitCurrentTest(true);
+      } else {
+        document.getElementById('overlay-violation').classList.remove('hidden');
+      }
+    }
+
+    function resumeFromViolation() {
+      document.getElementById('overlay-violation').classList.add('hidden');
+      requestFullscreenSafe();
+    }
+
+    function requestFullscreenSafe() { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+    function exitFullscreenSafe() { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
+
+    function openConsentModal(type) {
+      pendingTestType = type;
+      document.getElementById('consent-test-name').innerText = type === 'IQ' ? 'Tes IQ Bentuk B' : 'Tes EQ Bentuk B';
+      document.getElementById('chk-consent').checked = false;
+      document.getElementById('consent-error').classList.add('hidden');
+      document.getElementById('modal-consent').classList.remove('hidden');
+    }
+
+    function closeConsentModal() { document.getElementById('modal-consent').classList.add('hidden'); }
+
+    async function approveAndStartTest() {
+      if (!document.getElementById('chk-consent').checked) {
+        const err = document.getElementById('consent-error');
+        err.innerText = 'Silakan centang persetujuan terlebih dahulu.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        camChunks = [];
+        camRecorder = new MediaRecorder(camStream, { mimeType });
+        camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
+        camRecorder.start(1000);
+      } catch {}
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'always' }, audio: false });
+        screenChunks = [];
+        screenRecorder = new MediaRecorder(screenStream, { mimeType });
+        screenRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) screenChunks.push(e.data); };
+        screenRecorder.start(1000);
+      } catch {}
+      document.getElementById('modal-consent').classList.add('hidden');
+      requestFullscreenSafe();
+      startTest(pendingTestType);
+    }
+
+    function stopRecorderToBlob(recorder, chunks, stream) {
+      return new Promise(resolve => {
+        if (!recorder || recorder.state === 'inactive') {
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          return resolve(null);
+        }
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          resolve(blob.size ? blob : null);
+        };
+        recorder.stop();
+      });
+    }
+
+    function stopAllStreams() {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+    }
+
+    // Visual & soal EQ (termasuk 47-50 komik Rapat Tim)
+    const eqSectionBanners = {
+      1: { part: 'BAGIAN 1 • MENGENALI EMOSI', note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat.' },
+      21: { part: 'BAGIAN 2 • MENGGUNAKAN EMOSI', note: 'Sensasi tubuh, grafik perasaan, tingkat bantuan suasana hati, dan tindakan lanjutan.' },
+      33: { part: 'BAGIAN 3 • MEMAHAMI EMOSI', note: 'Penyebab emosi, perubahan/campuran emosi, dan urutan emosi.' },
+      43: { part: 'BAGIAN 4 • MENGELOLA EMOSI', note: 'Beri nilai 1–5 untuk SETIAP tindakan sesuai efektivitasnya mencapai tujuan.' }
+    };
+
+    function renderMeetingComic47() {
+      return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative"><span class="inline-block bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 mb-2">Rapat tim</span><div class="bg-white border border-slate-800 rounded p-2 text-xs text-center mb-3">"Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"</div><div class="h-20 flex items-end justify-center"><div class="w-16 h-16 bg-slate-300 border-t-2 border-slate-700 rounded-t flex items-center justify-center text-xs font-bold">Pak Yanto</div></div><span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span></div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative"><div class="bg-white border border-slate-800 rounded p-2 text-xs text-center mb-3 mt-6">"Iya juga sih... ribet."</div><div class="h-20 flex items-end justify-center gap-2"><div class="w-14 h-14 bg-blue-200 border border-slate-700 rounded-t flex items-center justify-center text-[10px] font-bold">SE 1</div><div class="w-14 h-14 bg-rose-200 border border-slate-700 rounded-t flex items-center justify-center text-[10px] font-bold">SE 2</div></div><span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span></div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative"><div class="bg-white border border-slate-800 rounded-xl p-2 text-xs text-center mb-3 mt-4">"Bagaimana agar Pak Yanto mau mencoba?"</div><div class="h-20 flex items-end justify-center"><div class="w-16 h-16 bg-sky-200 border border-slate-700 rounded-t flex items-center justify-center text-xs font-bold">Anda</div></div><span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span></div>
+      </div>`;
+    }
+
+    const eqGroupHeaders = {
+      1: { badge: '1–3', text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      4: { badge: '4–6', text: 'Seorang SE menawarkan produk baru. Seberapa kuat setiap perasaan berikut pada pemilik toko?' },
+      8: { badge: '8–10', text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      12: { badge: '12–14', text: 'Direktur menaikkan target region. Seberapa kuat setiap perasaan berikut pada ASM di sebelah kanan?' },
+      16: { badge: '16–18', text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      23: { badge: '23–25', task: 'Menyusun argumen negosiasi kenaikan harga dengan distributor besar yang terkenal sulit', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
+      28: { badge: '28–30', task: 'Memimpin sesi curah gagasan untuk nama program loyalitas toko yang baru', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
+      43: { badge: '43–46', text: 'Malam ini Anda baru tahu distributor terbesar di area Anda pindah ke kompetitor. Besok pagi ada rapat evaluasi dengan RSM. Tujuan: tidur cukup dan hadir di rapat dengan kepala dingin serta rencana.' },
+      47: { badge: '47–50', visual: renderMeetingComic47(), text: 'Pak Yanto, ASS senior (15 tahun), menolak aplikasi order baru, dan beberapa SE muda mulai ikut ragu. Tujuan: Pak Yanto mau mencoba aplikasi dan tim tidak terpecah. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?' }
+    };
+
+    const eqScaleLabels = {
+      recognize: { 1:'1<br><span class="text-[10px] text-gray-500">Tidak ada</span>', 2:'2<br><span class="text-[10px] text-gray-500">Sedikit</span>', 3:'3<br><span class="text-[10px] text-gray-500">Sedang</span>', 4:'4<br><span class="text-[10px] text-gray-500">Kuat</span>', 5:'5<br><span class="text-[10px] text-gray-500">Sangat kuat</span>' },
+      helpful:   { 1:'1<br><span class="text-[10px] text-gray-500">Sangat tidak membantu</span>', 2:'2<br><span class="text-[10px] text-gray-500">Tidak membantu</span>', 3:'3<br><span class="text-[10px] text-gray-500">Netral</span>', 4:'4<br><span class="text-[10px] text-gray-500">Membantu</span>', 5:'5<br><span class="text-[10px] text-gray-500">Sangat membantu</span>' },
+      effective: { 1:'1<br><span class="text-[10px] text-gray-500">Sangat tidak efektif</span>', 2:'2<br><span class="text-[10px] text-gray-500">Tidak efektif</span>', 3:'3<br><span class="text-[10px] text-gray-500">Cukup efektif</span>', 4:'4<br><span class="text-[10px] text-gray-500">Efektif</span>', 5:'5<br><span class="text-[10px] text-gray-500">Sangat efektif</span>' }
+    };
+
+    const eqPGOptions = {
+      7:{A:'Kecewa yang ditutupi senyum',B:'Malu',C:'Senang, lalu lelah',D:'Gembira',E:'Bosan'},
+      11:{A:'Bingung dengan programnya',B:'Sudah setuju untuk ikut program',C:'Tertarik dan akan memesan begitu gudang kosong',D:'Belum tertarik, tetapi sungkan menolak langsung',E:'Kesal karena terus ditawari'},
+      15:{A:'Takut, lalu marah',B:'Terkejut, lalu takut',C:'Terkejut, lalu marah',D:'Bingung, lalu kesal',E:'Gembira, lalu marah'},
+      19:{A:'Tenang',B:'Kewalahan, tetapi tidak berani menolak',C:'Antusias',D:'Lelah',E:'Senang mendapat kepercayaan'},
+      20:{A:'Senang dengan tulus',B:'Bangga',C:'Sedih',D:'Kagum',E:'Iri yang dibungkus ucapan selamat'},
+      21:{A:'Sedih',B:'Bosan',C:'Malu',D:'Cemas',E:'Lelah'},
+      22:{A:'Marah besar',B:'Sedih',C:'Antusias',D:'Bosan',E:'Tegang'},
+      26:{A:'Mengirim pesan teguran kepada SE',B:'Langsung menelepon pemilik toko',C:'Menganalisis penyebab toko pindah',D:'Memimpin sesi motivasi tim',E:'Menyusun ide promosi'},
+      27:{A:'Tenang',B:'Puas',C:'Cemas',D:'Gembira',E:'Bosan'},
+      31:{A:'Cemas',B:'Lega',C:'Puas',D:'Antusias',E:'Bangga'},
+      32:{A:'Menandatangani karena percaya',B:'Meminta rekan meninjau',C:'Langsung meninjau selagi semangat',D:'Membaca sekilas saja',E:'Memberi jeda 15 menit, lalu membaca dengan daftar cek risiko'},
+      33:{A:'Bersalah',B:'Sedih',C:'Merasa diperlakukan tidak adil dan marah',D:'Lega',E:'Iri'},
+      34:{A:'Bangga pada tim',B:'Kesal karena merasa diperlakukan tidak adil',C:'Senang',D:'Takut',E:'Iri pada hasil Andi'},
+      35:{A:'Malu',B:'Cemas',C:'Bangga',D:'Lega bercampur rasa bersalah',E:'Puas'},
+      36:{A:'Segan',B:'Cemas',C:'Kagum',D:'Malu',E:'Iri'},
+      37:{A:'Iri',B:'Cemburu',C:'Marah',D:'Kagum',E:'Benci'},
+      38:{A:'menggebu-gebu → bersemangat → tenang → lesu',B:'lesu → bersemangat → tenang → menggebu-gebu',C:'tenang → lesu → bersemangat → menggebu-gebu',D:'bersemangat → lesu → menggebu-gebu → tenang',E:'lesu → tenang → bersemangat → menggebu-gebu'},
+      39:{A:'Takut',B:'Frustrasi',C:'Malu',D:'Marah',E:'Sedih'},
+      40:{A:'Malu',B:'Sedih',C:'Cemas',D:'Kecewa',E:'Marah'},
+      41:{A:'Lega',B:'Takut',C:'Malu dan merasa tidak enak',D:'Senang',E:'Tetap marah'},
+      42:{A:'Antusias → bangga → puas',B:'Antusias → lelah → bosan',C:'Antusias → marah → gembira',D:'Antusias → frustrasi → kehilangan semangat',E:'Antusias → cemas → lega'}
+    };
+
+    const eqPrompts = {
+      1:'SENANG',2:'CEMAS',3:'MARAH',4:'TERTARIK PADA PRODUK',5:'SUNGKAN MENOLAK LANGSUNG',6:'KESAL',
+      7:'Potongan video 3 detik. Emosi paling tepat?',8:'GEMBIRA',9:'MEREMEHKAN',10:'TERKEJUT',
+      11:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
+      12:'YAKIN TARGET TERCAPAI',13:'RAGU',14:'TAKUT',15:'Potongan video 3 detik. Emosi paling tepat?',
+      16:'TAKUT',17:'TERKEJUT',18:'SEDIH',19:'Pesan SE ke ASM',20:'Pesan rekan RSM',
+      21:'Sensasi tubuh setelah kehilangan pelanggan terbesar',22:'Grafik rasa menyenangkan & energi',
+      23:'Waspada dan sedikit tegang',24:'Sangat gembira',25:'Tenang dan percaya diri',
+      26:'Andi kini kesal dan kecewa. Apa yang paling tepat ia kerjakan lebih dulu?',27:'Grafik rasa menyenangkan & energi',
+      28:'Gembira dan berenergi',29:'Kesal karena target belum tercapai',30:'Serius dan kritis',
+      31:'Sensasi tubuh',32:'Rina meninjau kontrak',33:'Perasaan Rudi berkembang menjadi...',
+      34:'Rekan Andi merasa...',35:'Lega bercampur tidak tenang...',36:'Hormat + sedikit takut...',
+      37:'KAGUM + INGIN MEMILIKI + KESAL BELUM MENDAPATKANNYA = ?',38:'Urutan energi rendah ke tinggi',
+      39:'Hambatan sengaja oleh orang lain',40:'Kehilangan tidak dapat diubah',41:'Perasaan Bu Ratna berubah menjadi...',
+      42:'Urutan emosi SE baru',43:'Menuliskan perasaan & 3 langkah lalu beristirahat',44:'Begadang menyusun presentasi',
+      45:'Menelepon rekan dekat lalu tidur',46:'Menonton hiburan sampai larut',
+      47:'Menegur Pak Yanto di depan rapat bahwa aplikasi wajib digunakan',
+      48:'Berbicara empat mata, mendengarkan kekhawatirannya, lalu memintanya menjadi pengguna percobaan dan pemberi masukan',
+      49:'Menunjukkan data di rapat berikutnya bahwa tim pengguna aplikasi mencapai target lebih cepat',
+      50:'Membiarkan Pak Yanto tetap memakai cara lama asalkan targetnya tercapai',
+      51:'Berhenti sejenak, mengakui pertanyaannya, lalu menjelaskan asumsi di balik angka tersebut',
+      52:'Membela angka itu dengan tegas dan cepat agar tidak terlihat ragu',
+      53:'Meminta maaf dan berjanji merevisi semua angka setelah rapat',
+      54:'Menjelaskan bahwa data itu dari tim lain, bukan tanggung jawab Anda',
+      55:'Mengakui kesulitannya, menjelaskan batas kebijakan, lalu menawarkan opsi lain yang sah',
+      56:'Mengabulkan permintaannya diam-diam',57:'Menolak singkat sesuai kebijakan',58:'Berjanji mengusahakan ke atasan',
+      59:'Membuat target & insentif bersama lalu memasangkan anggota tim',60:'Acara makan bersama sekali',
+      61:'Menegur ASM di depan umum',62:'Membiarkan kedua tim bekerja terpisah'
+    };
+
+    const iqQuestions = Array.from({ length: 50 }, (_, i) => ({
+      q: `Soal IQ Bentuk B #${i + 1} (pilih opsi yang paling tepat)`,
+      opts: { A: 'Opsi A', B: 'Opsi B', C: 'Opsi C', D: 'Opsi D', E: 'Opsi E' }
+    }));
+
+    const keyIQ = {
+      1:{k:'A',a:'V'},2:{k:'C',a:'M'},3:{k:'E',a:'S'},4:{k:'C',a:'M'},5:{k:'E',a:'V'},
+      6:{k:'A',a:'M'},7:{k:'B',a:'M'},8:{k:'B',a:'V'},9:{k:'A',a:'S'},10:{k:'B',a:'M'},
+      11:{k:'E',a:'V'},12:{k:'A',a:'M'},13:{k:'C',a:'M'},14:{k:'A',a:'V'},15:{k:'A',a:'M'},
+      16:{k:'E',a:'S'},17:{k:'D',a:'M'},18:{k:'D',a:'V'},19:{k:'E',a:'M'},20:{k:'D',a:'M'},
+      21:{k:'E',a:'V'},22:{k:'D',a:'M'},23:{k:'C',a:'S'},24:{k:'C',a:'M'},25:{k:'A',a:'V'},
+      26:{k:'D',a:'M'},27:{k:'B',a:'M'},28:{k:'A',a:'S'},29:{k:'C',a:'V'},30:{k:'D',a:'M'},
+      31:{k:'C',a:'M'},32:{k:'E',a:'V'},33:{k:'C',a:'M'},34:{k:'A',a:'S'},35:{k:'B',a:'M'},
+      36:{k:'A',a:'V'},37:{k:'B',a:'M'},38:{k:'B',a:'S'},39:{k:'E',a:'V'},40:{k:'D',a:'M'},
+      41:{k:'B',a:'M'},42:{k:'D',a:'V'},43:{k:'D',a:'S'},44:{k:'A',a:'M'},45:{k:'C',a:'M'},
+      46:{k:'E',a:'V'},47:{k:'E',a:'S'},48:{k:'C',a:'M'},49:{k:'B',a:'V'},50:{k:'D',a:'M'}
+    };
+
+    const keyEQ = {
+      1:{1:1,2:2,3:1,4:0,5:0},2:{1:0,2:1,3:2,4:1,5:0},3:{1:2,2:1,3:0,4:0,5:0},4:{1:1,2:2,3:1,4:0,5:0},5:{1:0,2:0,3:1,4:2,5:1},6:{1:2,2:1,3:0,4:0,5:0},
+      7:{A:2,B:0,C:1,D:0,E:0},8:{1:2,2:1,3:0,4:0,5:0},9:{1:0,2:0,3:1,4:2,5:1},10:{1:2,2:1,3:0,4:0,5:0},11:{A:0,B:0,C:1,D:2,E:0},12:{1:2,2:1,3:0,4:0,5:0},
+      13:{1:0,2:0,3:1,4:2,5:1},14:{1:1,2:2,3:1,4:0,5:0},15:{A:1,B:0,C:2,D:0,E:0},16:{1:0,2:1,3:2,4:1,5:0},17:{1:1,2:2,3:1,4:0,5:0},18:{1:2,2:1,3:0,4:0,5:0},
+      19:{A:0,B:2,C:0,D:1,E:0},20:{A:1,B:0,C:0,D:0,E:2},21:{A:2,B:0,C:0,D:0,E:1},22:{A:1,B:0,C:0,D:0,E:2},23:{1:0,2:0,3:1,4:2,5:1},24:{1:1,2:2,3:1,4:0,5:0},
+      25:{1:0,2:0,3:1,4:2,5:1},26:{A:0,B:1,C:2,D:0,E:0},27:{A:1,B:2,C:0,D:0,E:0},28:{1:0,2:0,3:0,4:1,5:2},29:{1:2,2:1,3:0,4:0,5:0},30:{1:1,2:2,3:1,4:0,5:0},
+      31:{A:1,B:0,C:0,D:2,E:0},32:{A:0,B:0,C:1,D:0,E:2},33:{A:0,B:1,C:2,D:0,E:1},34:{A:0,B:2,C:0,D:0,E:1},35:{A:0,B:1,C:0,D:2,E:0},36:{A:2,B:0,C:1,D:0,E:0},
+      37:{A:2,B:1,C:0,D:0,E:0},38:{A:0,B:1,C:1,D:0,E:2},39:{A:0,B:1,C:0,D:2,E:0},40:{A:0,B:2,C:0,D:1,E:0},41:{A:1,B:0,C:2,D:0,E:0},42:{A:0,B:1,C:0,D:2,E:0},
+      43:{1:0,2:0,3:0,4:1,5:2},44:{1:1,2:2,3:1,4:0,5:0},45:{1:0,2:0,3:1,4:2,5:1},46:{1:1,2:2,3:1,4:0,5:0},47:{1:2,2:1,3:0,4:0,5:0},48:{1:0,2:0,3:0,4:1,5:2},
+      49:{1:0,2:1,3:2,4:1,5:0},50:{1:1,2:2,3:1,4:0,5:0},51:{1:0,2:0,3:0,4:1,5:2},52:{1:1,2:2,3:1,4:0,5:0},53:{1:1,2:2,3:1,4:0,5:0},54:{1:2,2:1,3:0,4:0,5:0},
+      55:{1:0,2:0,3:0,4:1,5:2},56:{1:2,2:1,3:0,4:0,5:0},57:{1:1,2:2,3:1,4:0,5:0},58:{1:1,2:2,3:1,4:0,5:0},59:{1:0,2:0,3:0,4:1,5:2},60:{1:0,2:1,3:2,4:1,5:0},
+      61:{1:1,2:2,3:1,4:0,5:0},62:{1:2,2:1,3:0,4:0,5:0}
+    };
+
+    function getEQScaleType(num) {
+      if (num <= 20) return 'recognize';
+      if ((num >= 23 && num <= 25) || (num >= 28 && num <= 30)) return 'helpful';
+      return 'effective';
+    }
+
+    function startTest(type) {
+      currentTestType = type;
+      violationCount = 0;
+      testActive = true;
+      document.getElementById('violation-count').innerText = '0';
+      document.getElementById('header-violation').innerText = `0/${MAX_VIOLATIONS}`;
+      document.getElementById('test-title').innerText = type === 'IQ' ? 'Tes IQ Bentuk B' : 'Tes EQ Bentuk B';
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      if (type === 'IQ') {
+        iqQuestions.forEach((item, idx) => {
+          const num = idx + 1;
+          const opts = Object.entries(item.opts).map(([k,v]) => `<label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-blue-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold">${k}.</span><span>${v}</span></label>`).join('');
+          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-blue-600 mb-2">Soal ${num} / 50</div><p class="font-medium mb-3">${item.q}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${opts}</div></div>`;
+        });
+      } else {
+        for (let num = 1; num <= 62; num++) {
+          if (eqSectionBanners[num]) {
+            const b = eqSectionBanners[num];
+            container.innerHTML += `<div class="bg-[#0b3b66] text-white p-5 rounded-xl"><div class="text-sm font-bold uppercase">${b.part}</div><p class="text-xs text-blue-100 mt-1">${b.note}</p></div>`;
+          }
+          if (eqGroupHeaders[num]) {
+            const g = eqGroupHeaders[num];
+            container.innerHTML += `<div class="bg-slate-50 border p-4 rounded-xl"><div class="flex items-start gap-3"><span class="bg-[#0b3b66] text-white text-xs font-bold px-2.5 py-1 rounded">${g.badge}</span><div class="space-y-2 text-sm w-full">${g.visual || ''}${g.task ? `<div class="bg-white border rounded px-3 py-2"><strong>TUGAS:</strong> ${g.task}</div>` : ''}<p class="font-medium">${g.text}</p></div></div></div>`;
+          }
+          const isPG = !!eqPGOptions[num];
+          const labels = eqScaleLabels[getEQScaleType(num)];
+          const opts = isPG
+            ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">` + Object.entries(eqPGOptions[num]).map(([k,v]) => `<label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold text-sm">${k}.</span><span class="text-sm">${v}</span></label>`).join('') + `</div>`
+            : `<div class="grid grid-cols-5 gap-2">` + [1,2,3,4,5].map(k => `<label class="flex flex-col items-center gap-1 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50 text-center"><input type="radio" name="ans_${num}" value="${k}"><span class="text-xs font-semibold">${labels[k]}</span></label>`).join('') + `</div>`;
+          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-emerald-600 mb-2">Nomor ${num} / 62</div><p class="font-medium mb-3">${eqPrompts[num] || ''}</p>${opts}</div>`;
+        }
+      }
+
+      let rem = type === 'IQ' ? 15 * 60 : 40 * 60;
+      clearInterval(timerInterval);
+      const tick = () => {
+        document.getElementById('test-timer').innerText = `${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`;
+        if (rem <= 0) { clearInterval(timerInterval); submitCurrentTest(true); }
+        rem--;
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+      showSection('view-test');
+    }
+
+    function scoreIQ(answers) {
+      let v = 0, m = 0, s = 0;
+      for (let i = 1; i <= 50; i++) if (answers[i] === keyIQ[i].k) { if (keyIQ[i].a === 'V') v++; else if (keyIQ[i].a === 'M') m++; else s++; }
+      const total = v + m + s;
+      const est = Math.round(100 + 15 * (total - 24) / 7);
+      let kategori = 'Rendah';
+      if (total >= 38) kategori = 'Sangat Superior'; else if (total >= 34) kategori = 'Superior'; else if (total >= 29) kategori = 'Di Atas Rata-rata'; else if (total >= 20) kategori = 'Rata-rata'; else if (total >= 15) kategori = 'Di Bawah Rata-rata'; else if (total >= 10) kategori = 'Batas';
+      return { verbal: v, mat: m, spasial: s, total, est, kategori };
+    }
+
+    function scoreEQ(answers) {
+      const selfItems = [43,44,45,46,51,52,53,54];
+      let r1 = 0, r2 = 0, r3 = 0, r4D = 0, r4O = 0;
+      for (let i = 1; i <= 62; i++) {
+        const ans = answers[i];
+        const pts = (ans !== '' && keyEQ[i][ans] !== undefined) ? keyEQ[i][ans] : 0;
+        if (i <= 20) r1 += pts; else if (i <= 32) r2 += pts; else if (i <= 42) r3 += pts; else if (selfItems.includes(i)) r4D += pts; else r4O += pts;
+      }
+      const mengelola = r4D + r4O, total = r1 + r2 + r3 + mengelola, pct = Math.round((total / 124) * 100);
+      let kategori = 'Perlu dikembangkan';
+      if (total >= 106) kategori = 'Sangat kuat'; else if (total >= 87) kategori = 'Kuat'; else if (total >= 69) kategori = 'Cukup'; else if (total >= 50) kategori = 'Mulai berkembang';
+      return { mengenali: r1, menggunakan: r2, memahami: r3, mengelola, diri: r4D, orangLain: r4O, total, pct, kategori };
+    }
+
+    async function submitCurrentTest() {
+      if (!testActive) return;
+      testActive = false;
+      clearInterval(timerInterval);
+      const type = currentTestType, count = type === 'IQ' ? 50 : 62;
+      const answers = {};
+      for (let i = 1; i <= count; i++) {
+        const el = document.querySelector(`input[name="ans_${i}"]:checked`);
+        answers[i] = el ? el.value : '';
+      }
+      const camBlob = await stopRecorderToBlob(camRecorder, camChunks, camStream);
+      const screenBlob = await stopRecorderToBlob(screenRecorder, screenChunks, screenStream);
+      exitFullscreenSafe();
+
+      const store = loadStore();
+      store[currentUser.id] = store[currentUser.id] || { id: currentUser.id, nama: currentUser.nama, iq: null, eq: null };
+      if (type === 'IQ') {
+        store[currentUser.id].iq = { ...scoreIQ(answers), violations: violationCount, timestamp: new Date().toISOString() };
+        currentUser.doneIQ = true;
+      } else {
+        store[currentUser.id].eq = { ...scoreEQ(answers), violations: violationCount, timestamp: new Date().toISOString() };
+        currentUser.doneEQ = true;
+      }
+      saveStore(store);
+      updateMenuBadges();
+
+      const dlBox = document.getElementById('download-links');
+      dlBox.innerHTML = '';
+      [[camBlob, 'WAJAH'], [screenBlob, 'LAYAR']].forEach(([blob, label]) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        dlBox.innerHTML += `<a href="${url}" download="${currentUser.id}_${type}_${label}.webm" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Unduh Rekaman ${label}</a>`;
+      });
+      showSection('view-submitted');
+    }
+
+    function loadOrganizerDashboard() {
+      organizerRecords = Object.values(loadStore());
+      document.getElementById('org-stat-total').innerText = organizerRecords.length;
+      const iqVals = organizerRecords.map(r => r.iq && r.iq.est).filter(Boolean);
+      const eqVals = organizerRecords.map(r => r.eq && r.eq.total).filter(v => typeof v === 'number');
+      document.getElementById('org-stat-iq').innerText = iqVals.length ? Math.round(iqVals.reduce((a,b)=>a+b,0)/iqVals.length) : '-';
+      document.getElementById('org-stat-eq').innerText = eqVals.length ? Math.round(eqVals.reduce((a,b)=>a+b,0)/eqVals.length) : '-';
+      renderOrganizerTable();
+    }
+
+    function renderOrganizerTable() {
+      const q = (document.getElementById('org-search').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('organizer-table-body');
+      const rows = organizerRecords.filter(r => r.id.toLowerCase().includes(q) || (r.nama || '').toLowerCase().includes(q));
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-500">Belum ada data lokal.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr class="hover:bg-gray-50">
+          <td class="p-4 font-mono text-xs">${r.id}</td>
+          <td class="p-4 font-semibold">${r.nama}</td>
+          <td class="p-4 text-xs">${r.iq ? `${r.iq.total}/50 • <strong>${r.iq.est}</strong> (${r.iq.kategori})` : 'Belum'}</td>
+          <td class="p-4 text-xs">${r.eq ? `<strong>${r.eq.total}</strong>/124 (${r.eq.kategori})` : 'Belum'}</td>
+          <td class="p-4 text-center">${(r.iq && r.eq) ? 'Lengkap' : 'Sebagian'}</td>
+          <td class="p-4 text-center"><button onclick="openDetailModal(${idx})" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Detail</button></td>
+        </tr>`).join('');
+    }
+
+    function openDetailModal(idx) {
+      const r = organizerRecords[idx];
+      document.getElementById('detail-nama').innerText = `${r.nama} (${r.id})`;
+      document.getElementById('detail-iq-info').innerHTML = r.iq ? `<div>Mentah: <strong>${r.iq.total}/50</strong></div><div>Est. IQ: <strong>${r.iq.est}</strong> (${r.iq.kategori})</div><div>Pelanggaran: ${r.iq.violations}</div>` : 'Belum mengerjakan.';
+      document.getElementById('detail-eq-info').innerHTML = r.eq ? `<div>Total: <strong>${r.eq.total}/124</strong> (${r.eq.pct}%)</div><div>Kategori: <strong>${r.eq.kategori}</strong></div><div>Pelanggaran: ${r.eq.violations}</div>` : 'Belum mengerjakan.';
+      const ctx = document.getElementById('spiderChart').getContext('2d');
+      if (spiderChartInstance) spiderChartInstance.destroy();
+      spiderChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['IQ (%)', 'Mengenali', 'Menggunakan', 'Memahami', 'Mengelola'],
+          datasets: [{
+            label: r.nama,
+            data: [
+              r.iq ? Math.round((r.iq.total/50)*100) : 0,
+              r.eq ? Math.round((r.eq.mengenali/40)*100) : 0,
+              r.eq ? Math.round((r.eq.menggunakan/24)*100) : 0,
+              r.eq ? Math.round((r.eq.memahami/20)*100) : 0,
+              r.eq ? Math.round((r.eq.mengelola/40)*100) : 0
+            ],
+            fill: true, backgroundColor: 'rgba(37,99,235,0.2)', borderColor: 'rgb(37,99,235)'
+          }]
+        },
+        options: { scales: { r: { min: 0, max: 100 } } }
+      });
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+
+    function exportResultsJSON() {
+      const blob = new Blob([JSON.stringify(loadStore(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hasil_asesmen_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function resetLocalResults() {
+      if (!confirm('Hapus semua data hasil di browser ini?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      loadOrganizerDashboard();
+    }
+  </script>
+</body>
+</html>
