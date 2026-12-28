@@ -67,7 +67,7 @@
         <div><strong>Durasi:</strong> 15 menit</div>
         <div><strong>Jumlah Soal:</strong> 50 soal</div>
       </div>
-      <p class="text-sm text-gray-500 mb-6">Mengukur kemampuan verbal, matematika &amp; logika, serta spasial &amp; pola. Rekaman kamera &amp; layar dapat diunduh otomatis saat tes selesai.</p>
+      <p class="text-sm text-gray-500 mb-6">Mengukur kemampuan verbal, matematika &amp; logika, serta spasial &amp; pola. Rekaman kamera &amp; layar dikirim otomatis ke Google Drive saat tes selesai.</p>
       <button id="btn-start-iq" onclick="openConsentModal('IQ')" class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition">
         Mulai Asesmen IQ
       </button>
@@ -98,7 +98,7 @@
       <h3 class="text-xl font-bold text-gray-800 mb-2">Persetujuan Aturan Ujian &amp; Perekaman</h3>
       <p class="text-sm text-gray-600 mb-4">Sebelum memulai <strong id="consent-test-name"></strong>, Anda wajib menyetujui ketentuan berikut:</p>
       <ul class="text-sm text-gray-700 list-disc pl-5 space-y-2 mb-5 bg-amber-50 border border-amber-200 p-4 rounded-lg">
-        <li>Sistem meminta izin <strong>Kamera (wajah)</strong> dan <strong>Bagikan Layar</strong> (opsional jika dibatalkan, namun disarankan aktif).</li>
+        <li>Sistem meminta izin <strong>Kamera (wajah)</strong> dan <strong>Bagikan Layar</strong>.</li>
         <li>Layar masuk ke mode <strong>Layar Penuh (Fullscreen)</strong>.</li>
         <li>Keluar dari tab/jendela sebanyak <strong>3 kali</strong> akan otomatis mensubmit tes.</li>
       </ul>
@@ -130,7 +130,7 @@
       <div class="flex items-center gap-3">
         <h2 id="test-title" class="text-lg md:text-xl font-bold text-gray-800"></h2>
         <span class="flex items-center gap-1.5 text-xs font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> REC LOKAL
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> REC
         </span>
       </div>
       <div class="flex items-center gap-3">
@@ -153,8 +153,8 @@
     <div class="bg-white p-10 rounded-xl shadow-md w-full max-w-lg text-center space-y-4">
       <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl">✓</div>
       <h2 class="text-2xl font-bold text-gray-800">Tes Telah Disubmit</h2>
-      <p id="submit-status-text" class="text-gray-600 text-sm">Hasil telah dikirim ke Google Spreadsheet. Unduh file rekaman jika diperlukan untuk arsip organizer.</p>
-      <div id="download-links" class="flex flex-wrap justify-center gap-2"></div>
+      <p id="submit-status-text" class="text-gray-600 text-sm">Hasil telah dikirim ke Google Spreadsheet dan rekaman diproses ke Google Drive.</p>
+      <p id="upload-status-text" class="text-gray-500 text-xs"></p>
       <div class="flex justify-center gap-3 pt-2">
         <button onclick="showSection('view-menu')" class="bg-gray-800 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-gray-900">Kembali ke Menu</button>
         <button onclick="handleLogout()" class="bg-red-50 text-red-600 px-6 py-2.5 rounded-lg font-semibold hover:bg-red-100">Log Out</button>
@@ -245,7 +245,7 @@
     let timerInterval = null, spiderChartInstance = null, organizerRecords = [];
     let camStream = null, camRecorder = null, camChunks = [];
     let screenStream = null, screenRecorder = null, screenChunks = [];
-    let violationCount = 0, testActive = false;
+    let violationCount = 0, testActive = false, testStartTime = 0;
 
     async function callApi(action, payload = {}) {
       const res = await fetch(API_URL, {
@@ -255,6 +255,19 @@
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.json();
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = String(reader.result || '');
+          const idx = result.indexOf(',');
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
     }
 
     function saveCache(key, data) {
@@ -380,6 +393,16 @@
 
     function closeConsentModal() { document.getElementById('modal-consent').classList.add('hidden'); }
 
+    function createRecorder(stream, mimeType, bitsPerSecond) {
+      const opts = { mimeType };
+      if (bitsPerSecond) opts.videoBitsPerSecond = bitsPerSecond;
+      const rec = new MediaRecorder(stream, opts);
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.start(1000);
+      return { rec, chunks };
+    }
+
     async function approveAndStartTest() {
       if (!document.getElementById('chk-consent').checked) {
         const err = document.getElementById('consent-error');
@@ -388,19 +411,19 @@
         return;
       }
       const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      const isLongTest = pendingTestType === 'EQ';
+      const camBps = isLongTest ? 450000 : 900000;
+      const screenBps = isLongTest ? 800000 : 1500000;
+
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        camChunks = [];
-        camRecorder = new MediaRecorder(camStream, { mimeType });
-        camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
-        camRecorder.start(1000);
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: isLongTest ? 640 : 1280, height: isLongTest ? 360 : 720, frameRate: isLongTest ? 15 : 24 }, audio: false });
+        const r = createRecorder(camStream, mimeType, camBps);
+        camRecorder = r.rec; camChunks = r.chunks;
       } catch {}
       try {
-        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'always' }, audio: false });
-        screenChunks = [];
-        screenRecorder = new MediaRecorder(screenStream, { mimeType });
-        screenRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) screenChunks.push(e.data); };
-        screenRecorder.start(1000);
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'always', frameRate: isLongTest ? 12 : 20 }, audio: false });
+        const r = createRecorder(screenStream, mimeType, screenBps);
+        screenRecorder = r.rec; screenChunks = r.chunks;
       } catch {}
       document.getElementById('modal-consent').classList.add('hidden');
       requestFullscreenSafe();
@@ -428,30 +451,127 @@
     }
 
     const eqSectionBanners = {
-      1: { part: 'BAGIAN 1 • MENGENALI EMOSI', note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat.' },
-      21: { part: 'BAGIAN 2 • MENGGUNAKAN EMOSI', note: 'Sensasi tubuh, grafik perasaan, tingkat bantuan suasana hati, dan tindakan lanjutan.' },
-      33: { part: 'BAGIAN 3 • MEMAHAMI EMOSI', note: 'Penyebab emosi, perubahan/campuran emosi, dan urutan emosi.' },
+      1: { part: 'BAGIAN 1 • MENGENALI EMOSI', note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat. Perhatikan detail kecil: banyak orang menyembunyikan perasaannya.' },
+      21: { part: 'BAGIAN 2 • MENGGUNAKAN EMOSI', note: 'Bagian ini menanyakan emosi yang sesuai dengan sensasi tubuh dan grafik perasaan, seberapa membantu suatu suasana hati untuk sebuah tugas, dan apa yang sebaiknya dilakukan setelah suasana hati berubah.' },
+      33: { part: 'BAGIAN 3 • MEMAHAMI EMOSI', note: 'Bagian ini menanyakan penyebab emosi, bagaimana emosi berubah dan bercampur, serta urutan emosi.' },
       43: { part: 'BAGIAN 4 • MENGELOLA EMOSI', note: 'Beri nilai 1–5 untuk SETIAP tindakan sesuai efektivitasnya mencapai tujuan.' }
     };
 
+    function renderFacePair(leftLabel, rightLabel, accent) {
+      return `<div class="grid grid-cols-2 gap-4 my-2">
+        <div class="border-2 border-slate-700 bg-slate-100 rounded-lg p-4 text-center"><div class="text-xs font-bold text-slate-700 mb-2">${leftLabel}</div><div class="h-24 flex items-center justify-center text-slate-500 text-xs">[Visual Wajah Netral]</div></div>
+        <div class="border-2 border-${accent}-400 bg-${accent}-50 rounded-lg p-4 text-center"><div class="text-xs font-bold text-${accent}-700 mb-2">${rightLabel}</div><div class="h-24 flex items-center justify-center text-${accent}-700 text-xs">[Visual Wajah Dinilai]</div></div>
+      </div>`;
+    }
+
+    function renderFilmstrip(frames) {
+      return `<div class="bg-slate-900 text-white rounded-lg p-3 my-2"><div class="grid grid-cols-3 gap-2">${frames.map((f,i)=>`<div class="bg-slate-100 text-slate-800 rounded p-2 text-center"><div class="text-[10px] font-bold text-slate-500 mb-1">0:0${i+1}</div><div class="text-xs font-semibold py-4">${f}</div></div>`).join('')}</div></div>`;
+    }
+
+    function renderBodyMap(points) {
+      return `<div class="bg-slate-50 border rounded-lg p-3 my-2 flex flex-col sm:flex-row items-center gap-4">
+        <div class="w-24 h-36 rounded-lg bg-slate-200 border border-slate-400 flex items-center justify-center text-xs font-bold text-slate-700">Body Map</div>
+        <ul class="text-xs space-y-1.5 text-slate-700">${points.map(p=>`<li>• <strong>${p.area}:</strong> ${p.desc}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    function renderEmotionChart(pleasureFill, energyFill) {
+      const bars = (count, color) => Array.from({length:5},(_,i)=>`<span class="h-3 flex-1 rounded-sm ${i<count?color:'bg-slate-200'}"></span>`).join('');
+      return `<div class="bg-slate-50 border rounded-lg p-3 my-2 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div><div class="font-semibold text-slate-700 mb-1">Rasa menyenangkan</div><div class="flex gap-1">${bars(pleasureFill,'bg-emerald-500')}</div><div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Sangat tidak</span><span>Sangat menyenangkan</span></div></div>
+        <div><div class="font-semibold text-slate-700 mb-1">Tingkat energi</div><div class="flex gap-1">${bars(energyFill,'bg-amber-500')}</div><div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Sangat rendah</span><span>Sangat tinggi</span></div></div>
+      </div>`;
+    }
+
+    function renderWhatsAppCard(header, quote, sub) {
+      return `<div class="bg-slate-50 border-l-4 border-emerald-600 rounded-r-lg p-3 my-2">
+        <div class="text-[11px] font-bold uppercase text-emerald-700 mb-1">${header}</div>
+        <p class="text-sm text-slate-800 italic">"${quote}"</p>
+        ${sub ? `<p class="text-xs text-slate-600 mt-1">${sub}</p>` : ''}
+      </div>`;
+    }
+
     function renderMeetingComic47() {
       return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative"><span class="inline-block bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 mb-2">Rapat tim</span><div class="bg-white border border-slate-800 rounded p-2 text-xs text-center mb-3">"Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"</div><div class="h-20 flex items-end justify-center"><div class="w-16 h-16 bg-slate-300 border-t-2 border-slate-700 rounded-t flex items-center justify-center text-xs font-bold">Pak Yanto</div></div><span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span></div>
-        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative"><div class="bg-white border border-slate-800 rounded p-2 text-xs text-center mb-3 mt-6">"Iya juga sih... ribet."</div><div class="h-20 flex items-end justify-center gap-2"><div class="w-14 h-14 bg-blue-200 border border-slate-700 rounded-t flex items-center justify-center text-[10px] font-bold">SE 1</div><div class="w-14 h-14 bg-rose-200 border border-slate-700 rounded-t flex items-center justify-center text-[10px] font-bold">SE 2</div></div><span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span></div>
-        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative"><div class="bg-white border border-slate-800 rounded-xl p-2 text-xs text-center mb-3 mt-4">"Bagaimana agar Pak Yanto mau mencoba?"</div><div class="h-20 flex items-end justify-center"><div class="w-16 h-16 bg-sky-200 border border-slate-700 rounded-t flex items-center justify-center text-xs font-bold">Anda</div></div><span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span></div>
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
+          <div>
+            <span class="inline-block bg-[#0b3b66] text-white text-[10px] font-bold px-2 py-0.5 mb-2">Rapat tim</span>
+            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">
+              "Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"
+            </div>
+            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[9px] border-t-slate-800 mx-auto"></div>
+          </div>
+          <div class="pt-3 flex items-end justify-center">
+            <div class="w-20 h-16 bg-amber-100 border-2 border-slate-700 rounded-t-xl flex flex-col items-center justify-center text-[10px] font-bold text-slate-800">
+              <span>Pak Yanto</span>
+              <span class="text-[9px] font-normal text-slate-600">ASS Senior</span>
+            </div>
+          </div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </div>
+
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
+          <div class="pt-5">
+            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">
+              "Iya juga sih... ribet."
+            </div>
+            <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[9px] border-t-slate-800 mx-auto"></div>
+          </div>
+          <div class="pt-3 flex items-end justify-center gap-3">
+            <div class="w-16 h-16 bg-sky-100 border-2 border-slate-700 rounded-t-xl flex items-center justify-center text-[10px] font-bold text-slate-800">SE 1</div>
+            <div class="w-16 h-16 bg-rose-100 border-2 border-slate-700 rounded-t-xl flex items-center justify-center text-[10px] font-bold text-slate-800">SE 2</div>
+          </div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </div>
+
+        <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
+          <div>
+            <div class="bg-white border-2 border-slate-800 rounded-2xl p-2.5 text-xs text-center leading-snug">
+              "Bagaimana agar Pak Yanto mau mencoba?"
+            </div>
+            <div class="flex flex-col items-center gap-0.5 py-1">
+              <span class="w-2 h-2 rounded-full bg-white border border-slate-800"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white border border-slate-800"></span>
+            </div>
+          </div>
+          <div class="pt-1 flex items-end justify-center">
+            <div class="w-20 h-16 bg-blue-100 border-2 border-slate-700 rounded-t-xl flex flex-col items-center justify-center text-[10px] font-bold text-slate-800">
+              <span>Anda</span>
+              <span class="text-[9px] font-normal text-slate-600">Panel 3</span>
+            </div>
+          </div>
+          <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </div>
       </div>`;
     }
 
     const eqGroupHeaders = {
-      1: { badge: '1–3', text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
-      4: { badge: '4–6', text: 'Seorang SE menawarkan produk baru. Seberapa kuat setiap perasaan berikut pada pemilik toko?' },
-      8: { badge: '8–10', text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
-      12: { badge: '12–14', text: 'Direktur menaikkan target region. Seberapa kuat setiap perasaan berikut pada ASM di sebelah kanan?' },
-      16: { badge: '16–18', text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      1: { badge: '1–3', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'amber'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      4: { badge: '4–6', visual: renderWhatsAppCard('Toko / Penawaran', 'Wah, bagus ya, Mas... Nanti saya pikir-pikir dulu deh.', 'Seorang SE menawarkan produk baru.'), text: 'Seberapa kuat setiap perasaan berikut pada pemilik toko?' },
+      8: { badge: '8–10', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'amber'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      12: { badge: '12–14', visual: renderWhatsAppCard('TARGET +30%', 'Siap, Pak. Nanti kami usahakan.', 'Direktur menaikkan target region.'), text: 'Seberapa kuat setiap perasaan berikut pada ASM di sebelah kanan?' },
+      16: { badge: '16–18', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'amber'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
       23: { badge: '23–25', task: 'Menyusun argumen negosiasi kenaikan harga dengan distributor besar yang terkenal sulit', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
       28: { badge: '28–30', task: 'Memimpin sesi curah gagasan untuk nama program loyalitas toko yang baru', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
       43: { badge: '43–46', text: 'Malam ini Anda baru tahu distributor terbesar di area Anda pindah ke kompetitor. Besok pagi ada rapat evaluasi dengan RSM. Tujuan: tidur cukup dan hadir di rapat dengan kepala dingin serta rencana.' },
       47: { badge: '47–50', visual: renderMeetingComic47(), text: 'Pak Yanto, ASS senior (15 tahun), menolak aplikasi order baru, dan beberapa SE muda mulai ikut ragu. Tujuan: Pak Yanto mau mencoba aplikasi dan tim tidak terpecah. Seberapa efektif setiap tindakan berikut untuk mencapai tujuan tersebut?' }
+    };
+
+    const eqItemVisuals = {
+      7: renderFilmstrip(['Senyum lebar', 'Senyum pudar', 'Datar / kecewa']),
+      11: renderWhatsAppCard('DISTRIBUTOR • WHATSAPP', 'Iya, Pak, programnya bagus sekali. Cuma memang gudang kami sekarang lagi penuh ya, Pak. Nanti kalau sudah longgar saya kabari.'),
+      15: renderFilmstrip(['Netral', 'Terkejut (mulut terbuka)', 'Kesal / mengerutkan dahi']),
+      19: renderWhatsAppCard('SE • WHATSAPP KE ASM', 'Gpp, Pak, saya bisa kok pegang area tambahan itu. Toh selama ini juga sudah biasa lembur.'),
+      20: renderWhatsAppCard('REKAN RSM • GRUP WHATSAPP', 'Wah, selamat ya, Bro. Memang rezeki orang beda-beda.'),
+      21: renderBodyMap([{area:'Kepala',desc:'Sulit fokus, ingin menyendiri'},{area:'Dada',desc:'Dada terasa berat'},{area:'Kaki',desc:'Kaki terasa berat dan lamban'}]),
+      22: renderEmotionChart(2, 4),
+      26: renderWhatsAppCard('Panel 1 • Pagi', 'Merencanakan kunjungan', 'Panel 2 • Telepon dari SE: "Pak, Toko Jaya Abadi pindah ke produk kompetitor mulai bulan ini."'),
+      27: renderEmotionChart(4, 2),
+      31: renderBodyMap([{area:'Wajah',desc:'Senyum tidak bisa ditahan'},{area:'Dada',desc:'Jantung berdebar'},{area:'Kaki',desc:'Ingin segera bergerak'}]),
+      32: renderWhatsAppCard('Panel 1 • Makan siang perayaan target', 'Konfeti & sorak-sorai', 'Panel 2 • Pukul 14.00: meninjau kontrak perpanjangan distributor'),
+      37: '<div class="bg-amber-50 border border-amber-200 rounded-lg p-3 my-2 text-xs font-semibold text-amber-900">KAGUM + INGIN MEMILIKI + KESAL BELUM MENDAPATKANNYA = ?</div>',
+      38: '<div class="bg-slate-50 border rounded-lg p-3 my-2 text-xs text-slate-700">Kata: <strong>menggebu-gebu</strong>, <strong>tenang</strong>, <strong>lesu</strong>, <strong>bersemangat</strong> (Energi rendah → Energi tinggi)</div>',
+      41: renderWhatsAppCard('Bu Ratna (Pemilik toko)', 'Kok tagihan saya dobel?! Bulan lalu sudah saya transfer! → KEMUDIAN: Bu Ratna membuka mutasi rekeningnya dan melihat dana itu memang kembali.')
     };
 
     const eqScaleLabels = {
@@ -468,10 +588,10 @@
       20:{A:'Senang dengan tulus',B:'Bangga',C:'Sedih',D:'Kagum',E:'Iri yang dibungkus ucapan selamat'},
       21:{A:'Sedih',B:'Bosan',C:'Malu',D:'Cemas',E:'Lelah'},
       22:{A:'Marah besar',B:'Sedih',C:'Antusias',D:'Bosan',E:'Tegang'},
-      26:{A:'Mengirim pesan teguran kepada SE',B:'Langsung menelepon pemilik toko',C:'Menganalisis penyebab toko pindah',D:'Memimpin sesi motivasi tim',E:'Menyusun ide promosi'},
+      26:{A:'Mengirim pesan teguran kepada SE yang menangani toko itu',B:'Langsung menelepon pemilik toko untuk membujuknya kembali',C:'Menganalisis penyebab toko itu pindah ke kompetitor',D:'Memimpin sesi motivasi tim pagi itu',E:'Menyusun ide promosi yang kreatif dan lucu'},
       27:{A:'Tenang',B:'Puas',C:'Cemas',D:'Gembira',E:'Bosan'},
       31:{A:'Cemas',B:'Lega',C:'Puas',D:'Antusias',E:'Bangga'},
-      32:{A:'Menandatangani karena percaya',B:'Meminta rekan meninjau',C:'Langsung meninjau selagi semangat',D:'Membaca sekilas saja',E:'Memberi jeda 15 menit, lalu membaca dengan daftar cek risiko'},
+      32:{A:'Menandatangani karena distributor sudah lama dipercaya',B:'Meminta rekan meninjau sementara ia ikut merayakan',C:'Langsung meninjau selagi masih bersemangat',D:'Membaca sekilas bagian terpenting saja',E:'Memberi jeda 15 menit, lalu membaca kontrak dengan daftar cek poin risiko'},
       33:{A:'Bersalah',B:'Sedih',C:'Merasa diperlakukan tidak adil dan marah',D:'Lega',E:'Iri'},
       34:{A:'Bangga pada tim',B:'Kesal karena merasa diperlakukan tidak adil',C:'Senang',D:'Takut',E:'Iri pada hasil Andi'},
       35:{A:'Malu',B:'Cemas',C:'Bangga',D:'Lega bercampur rasa bersalah',E:'Puas'},
@@ -486,19 +606,27 @@
 
     const eqPrompts = {
       1:'SENANG',2:'CEMAS',3:'MARAH',4:'TERTARIK PADA PRODUK',5:'SUNGKAN MENOLAK LANGSUNG',6:'KESAL',
-      7:'Potongan video 3 detik. Emosi paling tepat?',8:'GEMBIRA',9:'MEREMEHKAN',10:'TERKEJUT',
+      7:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',8:'GEMBIRA',9:'MEREMEHKAN',10:'TERKEJUT',
       11:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
-      12:'YAKIN TARGET TERCAPAI',13:'RAGU',14:'TAKUT',15:'Potongan video 3 detik. Emosi paling tepat?',
-      16:'TAKUT',17:'TERKEJUT',18:'SEDIH',19:'Pesan SE ke ASM',20:'Pesan rekan RSM',
-      21:'Sensasi tubuh setelah kehilangan pelanggan terbesar',22:'Grafik rasa menyenangkan & energi',
+      12:'YAKIN TARGET TERCAPAI',13:'RAGU',14:'TAKUT',15:'Gambar berikut adalah potongan video berdurasi tiga detik. Apa yang paling tepat menggambarkan emosi orang ini?',
+      16:'TAKUT',17:'TERKEJUT',18:'SEDIH',19:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',20:'Apa yang paling mungkin dirasakan atau dimaksud oleh pengirim pesan ini?',
+      21:'Sehari setelah kehilangan pelanggan terbesarnya, seorang ASM merasakan sensasi berikut. Emosi apa yang paling sesuai dengan sensasi pada gambar?',
+      22:'Grafik menunjukkan seberapa menyenangkan dan seberapa berenergi perasaan seseorang. Emosi apa yang paling sesuai?',
       23:'Waspada dan sedikit tegang',24:'Sangat gembira',25:'Tenang dan percaya diri',
-      26:'Andi kini kesal dan kecewa. Apa yang paling tepat ia kerjakan lebih dulu?',27:'Grafik rasa menyenangkan & energi',
+      26:'Andi kini kesal dan kecewa. Apa yang paling tepat ia kerjakan lebih dulu?',27:'Grafik menunjukkan seberapa menyenangkan dan seberapa berenergi perasaan seseorang. Emosi apa yang paling sesuai?',
       28:'Gembira dan berenergi',29:'Kesal karena target belum tercapai',30:'Serius dan kritis',
-      31:'Sensasi tubuh',32:'Rina meninjau kontrak',33:'Perasaan Rudi berkembang menjadi...',
-      34:'Rekan Andi merasa...',35:'Lega bercampur tidak tenang...',36:'Hormat + sedikit takut...',
-      37:'KAGUM + INGIN MEMILIKI + KESAL BELUM MENDAPATKANNYA = ?',38:'Urutan energi rendah ke tinggi',
-      39:'Hambatan sengaja oleh orang lain',40:'Kehilangan tidak dapat diubah',41:'Perasaan Bu Ratna berubah menjadi...',
-      42:'Urutan emosi SE baru',43:'Menuliskan perasaan & 3 langkah lalu beristirahat',44:'Begadang menyusun presentasi',
+      31:'Malam sebelum peluncuran produk baru di regionnya, seorang RSM merasakan sensasi berikut. Emosi apa yang paling sesuai dengan sensasi pada gambar?',
+      32:'Rina masih sangat gembira. Apa yang paling membantu agar suasana hatinya tidak membuatnya kurang teliti?',
+      33:'Rudi kecewa karena promosinya ditunda. Seminggu kemudian ia tahu rekannya yang lebih junior justru dipromosikan, dan atasannya tidak menjelaskan alasannya. Perasaan Rudi paling mungkin berkembang menjadi...',
+      34:'Di rapat, Bu Sari memuji Andi karena mencapai target dengan memotong harga di bawah ketentuan. Rekan-rekan Andi yang mematuhi aturan kemungkinan besar merasa...',
+      35:'Anda merasa lega karena kesalahan Anda tidak ketahuan, tetapi sekaligus tidak tenang karena tahu hal itu salah. Perasaan campuran ini paling tepat disebut...',
+      36:'Rasa hormat yang disertai sedikit takut kepada atasan yang sangat berwibawa paling tepat disebut...',
+      37:'Emosi apa yang paling tepat mengisi tanda tanya?',38:'Urutkan kata pada gambar dari energi paling rendah ke paling tinggi. Urutan mana yang benar?',
+      39:'Emosi apa yang biasanya muncul ketika seseorang menilai bahwa ada hambatan yang menghalangi tujuannya, dan hambatan itu sengaja dibuat oleh orang lain?',
+      40:'Emosi apa yang biasanya muncul ketika seseorang menilai bahwa sebuah kehilangan sudah terjadi dan tidak dapat diubah?',
+      41:'Perasaan Bu Ratna kemungkinan besar berubah menjadi...',
+      42:'SE baru memulai hari dengan antusias, tetapi tiga penolakan beruntun membuatnya kecewa dan kehilangan semangat. Urutan emosi yang paling tepat adalah...',
+      43:'Menuliskan perasaan & 3 langkah lalu beristirahat',44:'Begadang menyusun presentasi',
       45:'Menelepon rekan dekat lalu tidur',46:'Menonton hiburan sampai larut',
       47:'Menegur Pak Yanto di depan rapat bahwa aplikasi wajib digunakan',
       48:'Berbicara empat mata, mendengarkan kekhawatirannya, lalu memintanya menjadi pengguna percobaan dan pemberi masukan',
@@ -514,10 +642,58 @@
       61:'Menegur ASM di depan umum',62:'Membiarkan kedua tim bekerja terpisah'
     };
 
-    const iqQuestions = Array.from({ length: 50 }, (_, i) => ({
-      q: `Soal IQ Bentuk B #${i + 1} (pilih opsi yang paling tepat)`,
-      opts: { A: 'Opsi A', B: 'Opsi B', C: 'Opsi C', D: 'Opsi D', E: 'Opsi E' }
-    }));
+    const iqQuestions = [
+      { q: 'Pilih kata yang paling SAMA artinya dengan kata PRAGMATIS.', opts: { A:'praktis', B:'teoretis', C:'idealis', D:'sistematis', E:'dramatis' } },
+      { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 2 | 3 | 5 | 9 | 17 | ? ]', opts: { A:'25', B:'31', C:'33', D:'34', E:'35' } },
+      { q: 'Gambar apa yang seharusnya mengisi kotak bertanda tanya? (Baris 1: 1 lingkaran hitam, 2 lingkaran putih, 3 lingkaran abu-abu; Baris 2: 1 persegi putih, 2 persegi abu-abu, 3 persegi hitam; Baris 3: 1 segitiga abu-abu, 2 segitiga hitam, ?)', opts: { A:'3 segitiga hitam', B:'3 segitiga abu-abu', C:'2 segitiga putih', D:'3 persegi putih', E:'3 segitiga putih' } },
+      { q: 'Harga sebuah produk dinaikkan 20%, lalu beberapa bulan kemudian diturunkan 20%. Dibandingkan harga awal, harga akhirnya...', opts: { A:'Sama dengan harga awal', B:'Turun 2%', C:'Turun 4%', D:'Naik 2%', E:'Naik 4%' } },
+      { q: 'Lengkapi analogi berikut. KOMPAS : ARAH = TERMOMETER : ...', opts: { A:'panas', B:'cuaca', C:'demam', D:'air raksa', E:'suhu' } },
+      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Tidak ada produk impor yang dijual di Toko X. Semua produk merek K adalah produk impor. Kesimpulan: Tidak ada produk merek K yang dijual di Toko X.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Rata-rata nilai 6 orang adalah 75. Jika nilai satu orang dikeluarkan, rata-rata 5 orang lainnya menjadi 78. Berapa nilai orang yang dikeluarkan?', opts: { A:'55', B:'60', C:'62', D:'65', E:'70' } },
+      { q: 'Manakah yang TIDAK termasuk dalam kelompok?', opts: { A:'distributor', B:'konsumen', C:'agen', D:'pengecer', E:'grosir' } },
+      { q: 'Gambar apa yang seharusnya menggantikan tanda tanya? (Pola panah berputar 45° searah jarum jam: ↑, ↗, →, ↘, ?)', opts: { A:'↓ (solid)', B:'↓ (outline)', C:'↙ (solid)', D:'← (outline)', E:'→ (solid)' } },
+      { q: 'Perbandingan penjualan Tim A dan Tim B adalah 3 : 5. Jika total penjualan kedua tim 640 karton, berapa selisih penjualan kedua tim?', opts: { A:'120', B:'160', C:'200', D:'240', E:'320' } },
+      { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata EKSPANSI.', opts: { A:'perluasan', B:'investasi', C:'distribusi', D:'pertumbuhan', E:'kontraksi' } },
+      { q: 'Berapa pasang data di bawah ini yang PERSIS SAMA? (INV-20481·Rp1.245.000; INV-30917·Rp875.500 vs INV-30971·Rp875.500; INV-11206·Rp2.310.000 vs INV-11206·Rp2.301.000; INV-48853·Rp640.250; INV-57702·Rp3.008.000 vs INV-57702·Rp3.080.000; INV-66419·Rp912.700)', opts: { A:'2', B:'3', C:'4', D:'5', E:'6' } },
+      { q: 'Huruf apa yang seharusnya menggantikan tanda tanya? [ B | E | I | N | ? ]', opts: { A:'R', B:'S', C:'T', D:'U', E:'V' } },
+      { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Meskipun proposalnya terlihat __________, para direktur tetap __________ karena biaya pelaksanaannya terlalu besar.', opts: { A:'menarik ... menolaknya', B:'buruk ... menyetujuinya', C:'mahal ... menerimanya', D:'sederhana ... memujinya', E:'rumit ... menolaknya' } },
+      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Jika target tercapai, tim mendapat bonus. Tim tidak mendapat bonus. Kesimpulan: Target tidak tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Gambar di kiri dicerminkan pada garis putus-putus. Bagaimana bayangannya terlihat? (Kiri: segitiga atas kiri, garis diagonal kanan atas-kiri bawah, lingkaran bawah kiri)', opts: { A:'A (segitiga atas kiri, diagonal, lingkaran bawah kiri)', B:'B (lingkaran atas kiri, segitiga bawah kiri, diagonal kanan)', C:'C (diagonal kiri bawah-kanan atas, lingkaran atas kanan, segitiga bawah kanan)', D:'D (lingkaran atas kiri, panah kanan atas, diagonal)', E:'E (diagonal kiri atas-kanan bawah, segitiga atas kanan, lingkaran bawah kanan)' } },
+      { q: 'Sebuah mobil boks menempuh 150 km dalam 2,5 jam. Dengan kecepatan yang sama, berapa menit yang dibutuhkan untuk menempuh 84 km?', opts: { A:'70 menit', B:'75 menit', C:'80 menit', D:'84 menit', E:'90 menit' } },
+      { q: 'Lengkapi analogi berikut. PENULIS : NASKAH = ARSITEK : ...', opts: { A:'gedung', B:'tukang', C:'semen', D:'rancangan', E:'kota' } },
+      { q: 'Region mana yang persentase pencapaian targetnya paling tinggi? (Sumatra 1.020/1.200; Jawa 2.200/2.500; Kalimantan 720/800; Sulawesi 528/600; Papua 255/300)', opts: { A:'Jawa', B:'Sulawesi', C:'Sumatra', D:'Papua', E:'Kalimantan' } },
+      { q: 'Gunakan tabel pada soal 19. Berapa selisih antara total target dan total aktual kelima region?', opts: { A:'577', B:'597', C:'657', D:'677', E:'687' } },
+      { q: 'Pilih kata yang paling SAMA artinya dengan kata AMBIGU.', opts: { A:'tegas', B:'ragu-ragu', C:'rumit', D:'tersirat', E:'bermakna ganda' } },
+      { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 4 | 9 | 19 | 39 | ? ]', opts: { A:'59', B:'69', C:'78', D:'79', E:'80' } },
+      { q: 'Berapa banyak segitiga yang terdapat pada gambar berikut? (Segitiga besar dengan garis tinggi ke alas dan garis horizontal di tengah)', opts: { A:'4', B:'5', C:'6', D:'7', E:'8' } },
+      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Jika target tercapai, tim mendapat bonus. Tim mendapat bonus. Kesimpulan: Target tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Lengkapi analogi berikut. AIR : HAUS = MAKANAN : ...', opts: { A:'lapar', B:'kenyang', C:'nasi', D:'piring', E:'gizi' } },
+      { q: 'Sebuah produk dibeli seharga Rp40.000. Penjual ingin keuntungannya 25% dari harga jual. Berapa harga jualnya?', opts: { A:'Rp48.000', B:'Rp50.000', C:'Rp52.500', D:'Rp53.333', E:'Rp60.000' } },
+      { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 5 | 10 | 8 | 16 | 14 | 28 | ? ]', opts: { A:'24', B:'26', C:'30', D:'32', E:'56' } },
+      { q: 'Gambar mana yang merupakan rotasi dari gambar di kiri (bukan cerminannya)?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata SPORADIS.', opts: { A:'jarang', B:'acak', C:'rutin', D:'tersebar', E:'singkat' } },
+      { q: 'SE A dapat mengunjungi 60 toko dalam 5 hari, sedangkan SE B dapat mengunjungi 60 toko dalam 3 hari. Jika bekerja bersama, berapa hari yang dibutuhkan untuk mengunjungi 160 toko?', opts: { A:'3', B:'4', C:'4,5', D:'5', E:'6' } },
+      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Semua manajer area pernah menjadi supervisor. Sebagian supervisor pernah menjadi juara penjualan. Kesimpulan: Sebagian manajer area pernah menjadi juara penjualan.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Data penjualan kuartal ini __________ dengan laporan sebelumnya, sehingga tim audit diminta memeriksa ulang angka tersebut.', opts: { A:'sejalan', B:'konsisten', C:'identik', D:'setara', E:'bertentangan' } },
+      { q: 'Pada minggu pertama, 3/8 target sudah tercapai. Pada minggu kedua, tercapai lagi 1/3 dari sisa target. Berapa bagian target yang belum tercapai?', opts: { A:'5/24', B:'1/3', C:'5/12', D:'1/2', E:'7/12' } },
+      { q: 'Selembar kertas persegi dilipat dua kali, lalu dilubangi satu kali menembus semua lapisan (lubang dekat sudut kanan bawah). Bagaimana kertas terlihat setelah dibuka?', opts: { A:'A (4 sudut)', B:'B (4 di tengah)', C:'C (2 bawah)', D:'D (kanan atas & kanan bawah)', E:'E (6 lubang)' } },
+      { q: 'Lima ASM (P, Q, R, S dan T) duduk berjajar menghadap ke depan. Q duduk tepat di tengah. P duduk tepat di sebelah kanan Q. T duduk paling ujung kiri. S tidak duduk bersebelahan dengan T. Siapa yang duduk di antara T dan Q?', opts: { A:'P', B:'R', C:'S', D:'T', E:'Tidak dapat ditentukan' } },
+      { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata KONKRET.', opts: { A:'abstrak', B:'nyata', C:'padat', D:'jelas', E:'rumit' } },
+      { q: 'Penjualan sebuah region tumbuh 10% per tahun. Jika tahun ini 1.000 karton, berapa penjualannya dua tahun lagi?', opts: { A:'1.200', B:'1.210', C:'1.220', D:'1.250', E:'1.331' } },
+      { q: 'Roda gigi A berputar searah jarum jam dan menggerakkan B, B menggerakkan C, dan C menggerakkan D. Ke arah mana roda gigi D berputar?', opts: { A:'Searah jarum jam', B:'Berlawanan arah jarum jam', C:'Tidak bergerak', D:'Bergantian arah', E:'Tidak dapat ditentukan' } },
+      { q: 'Lengkapi analogi berikut. MALAS : GAGAL = TEKUN : ...', opts: { A:'rajin', B:'belajar', C:'pintar', D:'lelah', E:'berhasil' } },
+      { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 3 | 4 | 8 | 17 | 33 | ? ]', opts: { A:'49', B:'50', C:'56', D:'58', E:'66' } },
+      { q: 'Dari 5 kandidat (3 ASM dan 2 SPV) akan dipilih 2 orang secara acak. Berapa peluang keduanya adalah ASM?', opts: { A:'1/5', B:'3/10', C:'9/25', D:'2/5', E:'3/5' } },
+      { q: 'Pilih kata yang paling SAMA artinya dengan kata EFISIEN.', opts: { A:'cepat', B:'murah', C:'efektif', D:'berdaya guna', E:'produktif' } },
+      { q: 'Empat gambar berikut sama, hanya diputar. Satu gambar berbeda karena merupakan cerminan. Gambar mana yang berbeda?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Penjualan Region A lebih tinggi daripada Region B. Penjualan Region C lebih rendah daripada Region D. Penjualan Region B lebih tinggi daripada Region D. Kesimpulan: Penjualan Region A lebih tinggi daripada Region C.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Skor bonus dihitung 60% dari pencapaian volume dan 40% dari pencapaian distribusi. Andi mencapai 90% volume dan 120% distribusi. Berapa skor bonus Andi?', opts: { A:'98%', B:'100%', C:'102%', D:'105%', E:'108%' } },
+      { q: 'Manakah yang TIDAK termasuk dalam kelompok?', opts: { A:'tetap', B:'konstan', C:'stabil', D:'ajek', E:'fluktuatif' } },
+      { q: 'Jaring-jaring mana yang dapat dilipat menjadi sebuah kubus?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Sebuah tim terdiri dari 6 orang. Berapa banyak cara memilih 1 ketua dan 1 wakil ketua (orang yang berbeda)?', opts: { A:'12', B:'15', C:'30', D:'36', E:'60' } },
+      { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Pernyataannya sangat __________: ia tidak pernah mengatakan setuju, tetapi juga tidak pernah menolak.', opts: { A:'tegas', B:'diplomatis', C:'kasar', D:'jujur', E:'emosional' } },
+      { q: 'Harga 2 karton tisu dan 3 karton masker adalah Rp390.000. Harga 3 karton tisu dan 2 karton masker adalah Rp360.000. Berapa harga 1 karton masker?', opts: { A:'Rp60.000', B:'Rp75.000', C:'Rp80.000', D:'Rp90.000', E:'Rp96.000' } }
+    ];
 
     function getEQScaleType(num) {
       if (num <= 20) return 'recognize';
@@ -529,6 +705,7 @@
       currentTestType = type;
       violationCount = 0;
       testActive = true;
+      testStartTime = Date.now();
       document.getElementById('violation-count').innerText = '0';
       document.getElementById('header-violation').innerText = `0/${MAX_VIOLATIONS}`;
       document.getElementById('test-title').innerText = type === 'IQ' ? 'Tes IQ Bentuk B' : 'Tes EQ Bentuk B';
@@ -556,7 +733,7 @@
           const opts = isPG
             ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">` + Object.entries(eqPGOptions[num]).map(([k,v]) => `<label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold text-sm">${k}.</span><span class="text-sm">${v}</span></label>`).join('') + `</div>`
             : `<div class="grid grid-cols-5 gap-2">` + [1,2,3,4,5].map(k => `<label class="flex flex-col items-center gap-1 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50 text-center"><input type="radio" name="ans_${num}" value="${k}"><span class="text-xs font-semibold">${labels[k]}</span></label>`).join('') + `</div>`;
-          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-emerald-600 mb-2">Nomor ${num} / 62</div><p class="font-medium mb-3">${eqPrompts[num] || ''}</p>${opts}</div>`;
+          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-emerald-600 mb-2">Nomor ${num} / 62</div>${eqItemVisuals[num] || ''}<p class="font-medium mb-3">${eqPrompts[num] || ''}</p>${opts}</div>`;
         }
       }
 
@@ -572,10 +749,30 @@
       showSection('view-test');
     }
 
+    async function uploadBlobToDrive(blob, label, type, compressed) {
+      if (!blob) return null;
+      const base64 = await blobToBase64(blob);
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const suffix = compressed ? '_COMP' : '';
+      const fileName = `${currentUser.id}_${type}_${label}${suffix}_${stamp}.webm`;
+      return await callApi('uploadRecording', {
+        userId: currentUser.id,
+        userName: currentUser.nama,
+        testType: type,
+        label,
+        fileName,
+        mimeType: blob.type || 'video/webm',
+        base64
+      });
+    }
+
     async function submitCurrentTest() {
       if (!testActive) return;
       testActive = false;
       clearInterval(timerInterval);
+      const elapsedMinutes = (Date.now() - testStartTime) / 60000;
+      const shouldCompress = elapsedMinutes > 40;
+
       const type = currentTestType, count = type === 'IQ' ? 50 : 62;
       const answers = {};
       for (let i = 1; i <= count; i++) {
@@ -588,6 +785,7 @@
 
       const action = type === 'IQ' ? 'submitIQ' : 'submitEQ';
       const statusEl = document.getElementById('submit-status-text');
+      const uploadEl = document.getElementById('upload-status-text');
       try {
         const res = await callApi(action, {
           userId: currentUser.id,
@@ -607,13 +805,21 @@
         statusEl.innerText = 'Koneksi ke spreadsheet gagal saat submit: ' + (err.message || err);
       }
 
-      const dlBox = document.getElementById('download-links');
-      dlBox.innerHTML = '';
-      [[camBlob, 'WAJAH'], [screenBlob, 'LAYAR']].forEach(([blob, label]) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        dlBox.innerHTML += `<a href="${url}" download="${currentUser.id}_${type}_${label}.webm" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Unduh Rekaman ${label}</a>`;
-      });
+      uploadEl.innerText = shouldCompress
+        ? 'Durasi > 40 menit: mengunggah rekaman terkompresi ke Google Drive...'
+        : 'Mengunggah rekaman ke Google Drive...';
+      const uploads = [];
+      try {
+        if (camBlob) uploads.push(await uploadBlobToDrive(camBlob, 'WAJAH', type, shouldCompress));
+        if (screenBlob) uploads.push(await uploadBlobToDrive(screenBlob, 'LAYAR', type, shouldCompress));
+        const okCount = uploads.filter(u => u && u.status === 'success').length;
+        uploadEl.innerText = uploads.length
+          ? `Rekaman terunggah ke Google Drive (${okCount}/${uploads.length} file${shouldCompress ? ', bitrate dikompresi' : ''}).`
+          : 'Tidak ada rekaman yang aktif untuk diunggah.';
+      } catch (err) {
+        uploadEl.innerText = 'Gagal mengunggah rekaman ke Google Drive: ' + (err.message || err);
+      }
+
       showSection('view-submitted');
     }
 
