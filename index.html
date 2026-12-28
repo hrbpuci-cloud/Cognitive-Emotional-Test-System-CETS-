@@ -9,6 +9,44 @@
   <style>
     .hidden { display: none; }
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; }
+    .eq-group-card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 20px 18px 54px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .eq-group-badge {
+      position: absolute;
+      left: 0;
+      top: 16px;
+      background: #0f294a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+      line-height: 1.1;
+      text-align: center;
+      min-width: 34px;
+    }
+    .eq-scale-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .eq-scale-tile:hover { border-color: #10b981; background: #ecfdf5; }
+    .eq-scale-tile input:checked + .eq-num { color: #059669; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -139,7 +177,7 @@
       </div>
     </div>
 
-    <div id="questions-container" class="space-y-6"></div>
+    <div id="questions-container" class="space-y-5"></div>
 
     <div class="mt-8 bg-white p-6 rounded-xl shadow-md border border-gray-200 text-center">
       <button id="btn-submit-bottom" onclick="submitCurrentTest(false)" class="bg-blue-600 text-white px-10 py-3 rounded-lg font-bold text-lg hover:bg-blue-700 transition shadow">
@@ -450,13 +488,24 @@
       if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
     }
 
-    /* ==================== SVG HELPER SOAL IQ ==================== */
+    /* ==================== SVG HELPER IQ ==================== */
     function svgShape(shape, fill, x, y, size) {
       const f = fill === 'black' ? '#0f172a' : (fill === 'gray' ? '#94a3b8' : '#ffffff');
       const s = '#0f172a';
       if (shape === 'circle') return `<circle cx="${x}" cy="${y}" r="${size}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
       if (shape === 'square') return `<rect x="${x-size}" y="${y-size}" width="${size*2}" height="${size*2}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
       return `<polygon points="${x},${y-size-2} ${x-size-2},${y+size} ${x+size+2},${y+size}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+    }
+
+    function renderShapeGroupSVG(shape, fill, count) {
+      const positions = count === 1 ? [36] : count === 2 ? [24, 48] : [16, 36, 56];
+      const r = count === 3 ? 6.5 : 8;
+      return `<svg viewBox="0 0 72 28" class="w-16 h-6 shrink-0">${positions.map(x => svgShape(shape, fill, x, 15, r)).join('')}</svg>`;
+    }
+
+    function renderArrowOptSVG(angle, solid) {
+      const fill = solid ? '#0f172a' : '#ffffff';
+      return `<svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0"><g transform="translate(16,16) rotate(${angle})"><polygon points="0,-11 8,2 3.5,2 3.5,11 -3.5,11 -3.5,2 -8,2" fill="${fill}" stroke="#0f172a" stroke-width="2"/></g></svg>`;
     }
 
     function renderIQMatrix3() {
@@ -482,9 +531,7 @@
     }
 
     function renderIQArrowSeq9() {
-      const arrows = [
-        {ang:0,fill:'#0f172a'},{ang:45,fill:'#ffffff'},{ang:90,fill:'#0f172a'},{ang:135,fill:'#ffffff'}
-      ];
+      const arrows = [{ang:0,fill:'#0f172a'},{ang:45,fill:'#ffffff'},{ang:90,fill:'#0f172a'},{ang:135,fill:'#ffffff'}];
       return `<div class="my-3 flex justify-center"><svg viewBox="0 0 360 76" class="w-full max-w-md bg-white border rounded-lg p-2">${
         arrows.map((a,i) => {
           const x = 10+i*66;
@@ -552,7 +599,24 @@
       47: renderIQCubeNet47()
     };
 
-    /* ==================== EQ VISUALS (SVG + KARTU) ==================== */
+    const iqOptionVisuals = {
+      3: {
+        A: renderShapeGroupSVG('triangle', 'black', 3),
+        B: renderShapeGroupSVG('triangle', 'gray', 3),
+        C: renderShapeGroupSVG('triangle', 'white', 2),
+        D: renderShapeGroupSVG('square', 'white', 3),
+        E: renderShapeGroupSVG('triangle', 'white', 3)
+      },
+      9: {
+        A: renderArrowOptSVG(180, true),
+        B: renderArrowOptSVG(180, false),
+        C: renderArrowOptSVG(225, true),
+        D: renderArrowOptSVG(270, false),
+        E: renderArrowOptSVG(90, true)
+      }
+    };
+
+    /* ==================== EQ VISUALS (PERSIS FOTO) ==================== */
     const eqSectionBanners = {
       1: { part: 'BAGIAN 1 • MENGENALI EMOSI', note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat. Perhatikan detail kecil: banyak orang menyembunyikan perasaannya.' },
       21: { part: 'BAGIAN 2 • MENGGUNAKAN EMOSI', note: 'Bagian ini menanyakan emosi yang sesuai dengan sensasi tubuh dan grafik perasaan, seberapa membantu suatu suasana hati untuk sebuah tugas, dan apa yang sebaiknya dilakukan setelah suasana hati berubah.' },
@@ -574,9 +638,9 @@
     }
 
     function renderFacePair(leftLabel, rightLabel, mode) {
-      return `<div class="grid grid-cols-2 gap-4 my-2">
-        <div class="border-2 border-slate-700 bg-slate-50 rounded-lg p-3 text-center"><div class="text-xs font-bold text-slate-700 mb-1">${leftLabel}</div>${svgFace('neutral','#cbd5e1')}</div>
-        <div class="border-2 border-amber-400 bg-amber-50/60 rounded-lg p-3 text-center"><div class="text-xs font-bold text-amber-800 mb-1">${rightLabel}</div>${svgFace(mode,'#fde047')}</div>
+      return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+        <div class="border-2 border-slate-800 bg-white rounded-xl p-4 text-center"><div class="text-xs font-bold text-slate-800 mb-2">${leftLabel}</div>${svgFace('neutral','#cbd5e1')}</div>
+        <div class="border-2 border-amber-400 bg-amber-50/50 rounded-xl p-4 text-center"><div class="text-xs font-bold text-amber-800 mb-2">${rightLabel}</div>${svgFace(mode,'#fde047')}</div>
       </div>`;
     }
 
@@ -667,9 +731,9 @@
     };
 
     const eqScaleLabels = {
-      recognize: { 1:'1<br><span class="text-[10px] text-gray-500">Tidak ada</span>', 2:'2<br><span class="text-[10px] text-gray-500">Sedikit</span>', 3:'3<br><span class="text-[10px] text-gray-500">Sedang</span>', 4:'4<br><span class="text-[10px] text-gray-500">Kuat</span>', 5:'5<br><span class="text-[10px] text-gray-500">Sangat kuat</span>' },
-      helpful:   { 1:'1<br><span class="text-[10px] text-gray-500">Sangat tidak membantu</span>', 2:'2<br><span class="text-[10px] text-gray-500">Tidak membantu</span>', 3:'3<br><span class="text-[10px] text-gray-500">Netral</span>', 4:'4<br><span class="text-[10px] text-gray-500">Membantu</span>', 5:'5<br><span class="text-[10px] text-gray-500">Sangat membantu</span>' },
-      effective: { 1:'1<br><span class="text-[10px] text-gray-500">Sangat tidak efektif</span>', 2:'2<br><span class="text-[10px] text-gray-500">Tidak efektif</span>', 3:'3<br><span class="text-[10px] text-gray-500">Cukup efektif</span>', 4:'4<br><span class="text-[10px] text-gray-500">Efektif</span>', 5:'5<br><span class="text-[10px] text-gray-500">Sangat efektif</span>' }
+      recognize: { 1:'Tidak ada', 2:'Sedikit', 3:'Sedang', 4:'Kuat', 5:'Sangat kuat' },
+      helpful:   { 1:'Sangat tidak membantu', 2:'Tidak membantu', 3:'Netral', 4:'Membantu', 5:'Sangat membantu' },
+      effective: { 1:'Sangat tidak efektif', 2:'Tidak efektif', 3:'Cukup efektif', 4:'Efektif', 5:'Sangat efektif' }
     };
 
     const eqPGOptions = {
@@ -807,7 +871,11 @@
       if (type === 'IQ') {
         iqQuestions.forEach((item, idx) => {
           const num = idx + 1;
-          const opts = Object.entries(item.opts).map(([k,v]) => `<label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-blue-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold">${k}.</span><span>${v}</span></label>`).join('');
+          const optSvgMap = iqOptionVisuals[num] || {};
+          const opts = Object.entries(item.opts).map(([k,v]) => {
+            const svgBadge = optSvgMap[k] || '';
+            return `<label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-blue-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold">${k}.</span>${svgBadge}<span>${v}</span></label>`;
+          }).join('');
           container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-blue-600 mb-2">Soal ${num} / 50</div><p class="font-medium mb-2">${item.q}</p>${iqItemVisuals[num] || ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">${opts}</div></div>`;
         });
       } else {
@@ -818,14 +886,14 @@
           }
           if (eqGroupHeaders[num]) {
             const g = eqGroupHeaders[num];
-            container.innerHTML += `<div class="bg-slate-50 border p-4 rounded-xl"><div class="flex items-start gap-3"><span class="bg-[#0b3b66] text-white text-xs font-bold px-2.5 py-1 rounded">${g.badge}</span><div class="space-y-2 text-sm w-full">${g.visual || ''}${g.task ? `<div class="bg-white border rounded px-3 py-2"><strong>TUGAS:</strong> ${g.task}</div>` : ''}<p class="font-medium">${g.text}</p></div></div></div>`;
+            container.innerHTML += `<div class="eq-group-card"><span class="eq-group-badge">${g.badge}</span><div class="space-y-3 text-sm w-full">${g.visual || ''}${g.task ? `<div class="bg-slate-50 border rounded-lg px-3 py-2"><strong>TUGAS:</strong> ${g.task}</div>` : ''}<p class="font-medium text-slate-800">${g.text}</p></div></div>`;
           }
           const isPG = !!eqPGOptions[num];
           const labels = eqScaleLabels[getEQScaleType(num)];
           const opts = isPG
             ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">` + Object.entries(eqPGOptions[num]).map(([k,v]) => `<label class="flex items-center gap-2 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold text-sm">${k}.</span><span class="text-sm">${v}</span></label>`).join('') + `</div>`
-            : `<div class="grid grid-cols-5 gap-2">` + [1,2,3,4,5].map(k => `<label class="flex flex-col items-center gap-1 p-2.5 border rounded-lg cursor-pointer hover:bg-emerald-50 text-center"><input type="radio" name="ans_${num}" value="${k}"><span class="text-xs font-semibold">${labels[k]}</span></label>`).join('') + `</div>`;
-          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-emerald-600 mb-2">Nomor ${num} / 62</div>${eqItemVisuals[num] || ''}<p class="font-medium mb-3">${eqPrompts[num] || ''}</p>${opts}</div>`;
+            : `<div class="grid grid-cols-5 gap-2.5">` + [1,2,3,4,5].map(k => `<label class="eq-scale-tile"><input type="radio" name="ans_${num}" value="${k}" class="mb-1"><span class="eq-num font-bold text-sm text-slate-800">${k}</span><span class="text-[11px] text-slate-500 text-center leading-tight">${labels[k]}</span></label>`).join('') + `</div>`;
+          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200"><div class="text-sm font-bold text-emerald-700 mb-1.5">Nomor ${num} / 62</div>${eqItemVisuals[num] || ''}<p class="font-semibold text-slate-900 mb-3">${eqPrompts[num] || ''}</p>${opts}</div>`;
         }
       }
 
