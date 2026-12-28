@@ -828,23 +828,22 @@
       const ink = '#1e293b';
       const hijab = (opts) => {
         const {
-          brow = `<path d="M53,82 Q59,78 65,82 M75,82 Q81,78 87,82" fill="none" stroke="#c88d87" stroke-width="3" stroke-linecap="round"/>`,
-          eyes = `<ellipse cx="59" cy="90" rx="4.4" ry="3.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="59" cy="90" r="2.1" fill="#2b1e16"/><ellipse cx="81" cy="90" rx="4.4" ry="3.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="81" cy="90" r="2.1" fill="#2b1e16"/>`,
-          mouth = `<path d="M62,109 Q70,113 78,109" fill="none" stroke="#c88d87" stroke-width="3" stroke-linecap="round"/>`,
+          brow = `<path d="M51,83 Q59,79 66,83 M74,83 Q81,79 89,83" fill="none" stroke="#b57a74" stroke-width="2.6" stroke-linecap="round"/>`,
+          eyes = `<ellipse cx="59" cy="91" rx="4.6" ry="3.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="59" cy="91" r="2.1" fill="#2b1e16"/><ellipse cx="81" cy="91" rx="4.6" ry="3.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="81" cy="91" r="2.1" fill="#2b1e16"/>`,
+          mouth = `<path d="M62,110 Q70,113 78,110" fill="none" stroke="#b57a74" stroke-width="2.6" stroke-linecap="round"/>`,
           extra = ''
         } = opts || {};
-        return `<svg viewBox="0 0 140 160" class="w-28 h-32 mx-auto">
-          <!-- Baju proporsional -->
-          <path d="M28,158 C30,134 46,127 70,127 C94,127 110,134 112,158 Z" fill="#cbd5e1"/>
-          <!-- Kerudung proporsional (tidak lonjong ke atas) -->
-          <path d="M70,27 C99,27 110,54 110,95 C110,115 105,129 97,136 C83,144 57,144 43,136 C35,129 30,115 30,95 C30,54 41,27 70,27 Z" fill="#64748b"/>
+        return `<svg viewBox="0 0 140 160" class="w-32 h-36 mx-auto">
+          <!-- Bahu & baju proporsional -->
+          <path d="M18,158 C20,134 40,126 70,126 C100,126 120,134 122,158 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="1.6"/>
+          <!-- Kerudung lebar & bulat normal (tidak lonjong ke atas) -->
+          <path d="M70,42 C102,42 117,64 117,98 C117,120 107,134 94,140 C80,145 60,145 46,140 C33,134 23,120 23,98 C23,64 38,42 70,42 Z" fill="#64748b" stroke="${ink}" stroke-width="1.8"/>
           <!-- Wajah bulat/oval normal -->
-          <ellipse cx="70" cy="92" rx="25" ry="30" fill="#f3d2c3"/>
-          <!-- Ciput / inner di bagian atas (dahi atas) -->
-          <path d="M46,76 C50,58 90,58 94,76 C84,67 56,67 46,76 Z" fill="#cbd5e1"/>
-          <path d="M45,79 C49,62 91,62 95,79" fill="none" stroke="#e5b8a6" stroke-width="3.6" stroke-linecap="round"/>
-          <!-- Lipatan jilbab di bawah dagu -->
-          <path d="M41,118 C53,137 87,137 99,118 C99,131 87,142 70,142 C53,142 41,131 41,118 Z" fill="#526278"/>
+          <ellipse cx="70" cy="94" rx="26" ry="29" fill="#f3d2c3" stroke="${ink}" stroke-width="1.4"/>
+          <!-- Ciput / inner tipis di atas dahi -->
+          <path d="M45,76 C52,65 88,65 95,76 C85,71 55,71 45,76 Z" fill="#94a3b8"/>
+          <!-- Lipatan jilbab rapi di bawah dagu -->
+          <path d="M42,118 C54,136 86,136 98,118 C96,131 85,141 70,141 C55,141 44,131 42,118 Z" fill="#526278"/>
           ${brow}
           ${eyes}
           ${mouth}
@@ -855,30 +854,31 @@
       if (variant === 'hijab-neutral') return hijab();
       if (variant === 'hijab-anxious-smile') {
         return hijab({
-          brow: `<path d="M52,83 Q59,76 65,82 M75,82 Q81,76 88,83" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`,
-          eyes: `<ellipse cx="59" cy="90" rx="4.8" ry="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="59" cy="90.5" r="2.1" fill="#2b1e16"/><ellipse cx="81" cy="90" rx="4.8" ry="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="81" cy="90.5" r="2.1" fill="#2b1e16"/>`,
-          mouth: `<path d="M61,109 Q70,115 79,109" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`
+          brow: `<path d="M50,86 Q57,76 66,82 M74,82 Q83,76 90,86" fill="none" stroke="#8f5d58" stroke-width="2.7" stroke-linecap="round"/><path d="M67,79 L67,84 M73,79 L73,84" stroke="#8f5d58" stroke-width="1.5" stroke-linecap="round"/>`,
+          eyes: `<ellipse cx="59" cy="91" rx="5.2" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.7"/><circle cx="59" cy="91.5" r="2.2" fill="#2b1e16"/><ellipse cx="81" cy="91" rx="5.2" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.7"/><circle cx="81" cy="91.5" r="2.2" fill="#2b1e16"/>`,
+          mouth: `<path d="M60,111 Q70,118 80,111" fill="none" stroke="#8f5d58" stroke-width="2.7" stroke-linecap="round"/><path d="M60,111 Q70,114 80,111" fill="none" stroke="#b57a74" stroke-width="1.4" stroke-linecap="round"/>`,
+          extra: `<ellipse cx="51" cy="102" rx="4.5" ry="2.5" fill="#e5989b" opacity="0.45"/><ellipse cx="89" cy="102" rx="4.5" ry="2.5" fill="#e5989b" opacity="0.45"/>`
         });
       }
       if (variant === 'hijab-smile') {
         return hijab({
-          brow: `<path d="M53,80 Q59,75 65,80 M75,80 Q81,75 87,80" fill="none" stroke="#c88d87" stroke-width="2.8" stroke-linecap="round"/>`,
-          mouth: `<path d="M61,107 Q70,117 79,107" fill="none" stroke="#b5746e" stroke-width="3" stroke-linecap="round"/>`
+          brow: `<path d="M51,81 Q59,76 66,81 M74,81 Q81,76 89,81" fill="none" stroke="#b57a74" stroke-width="2.6" stroke-linecap="round"/>`,
+          mouth: `<path d="M61,108 Q70,117 79,108" fill="none" stroke="#a86a64" stroke-width="2.8" stroke-linecap="round"/>`
         });
       }
       if (variant === 'hijab-beam') {
         return hijab({
-          brow: `<path d="M53,78 Q59,73 65,78 M75,78 Q81,73 87,78" fill="none" stroke="#c88d87" stroke-width="2.8" stroke-linecap="round"/>`,
-          eyes: `<path d="M54,91 Q59,85 64,91 M76,91 Q81,85 86,91" fill="none" stroke="#2b1e16" stroke-width="2.5" stroke-linecap="round"/>`,
-          mouth: `<path d="M60,107 Q70,119 80,107 Z" fill="#fff" stroke="#b5746e" stroke-width="2.2"/>`
+          brow: `<path d="M51,79 Q59,74 66,79 M74,79 Q81,74 89,79" fill="none" stroke="#b57a74" stroke-width="2.6" stroke-linecap="round"/>`,
+          eyes: `<path d="M53,92 Q59,86 65,92 M75,92 Q81,86 87,92" fill="none" stroke="#2b1e16" stroke-width="2.4" stroke-linecap="round"/>`,
+          mouth: `<path d="M60,108 Q70,119 80,108 Z" fill="#fff" stroke="#a86a64" stroke-width="2.1"/>`
         });
       }
       if (variant === 'hijab-tired') {
         return hijab({
-          brow: `<path d="M52,85 Q59,83 65,86 M75,86 Q81,83 88,85" fill="none" stroke="#8a6a66" stroke-width="2.6" stroke-linecap="round"/>`,
-          eyes: `<path d="M53,92 L65,92 M75,92 L87,92" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`,
-          mouth: `<path d="M62,113 Q70,110 78,113" fill="none" stroke="#8a6a66" stroke-width="2.6" stroke-linecap="round"/>`,
-          extra: `<path d="M54,95.5 Q59,98 64,95.5 M76,95.5 Q81,98 86,95.5" fill="none" stroke="#b8958f" stroke-width="1.5" stroke-linecap="round"/>`
+          brow: `<path d="M50,86 Q58,84 66,87 M74,87 Q82,84 90,86" fill="none" stroke="#856864" stroke-width="2.5" stroke-linecap="round"/>`,
+          eyes: `<path d="M53,93 L65,93 M75,93 L87,93" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`,
+          mouth: `<path d="M62,114 Q70,111 78,114" fill="none" stroke="#856864" stroke-width="2.5" stroke-linecap="round"/>`,
+          extra: `<path d="M54,96.5 Q59,99 64,96.5 M76,96.5 Q81,99 86,96.5" fill="none" stroke="#b2928c" stroke-width="1.5" stroke-linecap="round"/>`
         });
       }
       if (variant === 'senior-neutral') {
@@ -918,18 +918,6 @@
           <line x1="51" y1="75" x2="64" y2="73" stroke="${ink}" stroke-width="2.2"/>
           <path d="M76,71 Q82,66 89,71" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
           <path d="M59,104 Q70,111 82,102" fill="none" stroke="#6b4432" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`;
-      }
-      if (variant === 'man-doubt') {
-        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#94a3b8" stroke="${ink}" stroke-width="2.4"/>
-          <rect x="42" y="46" width="56" height="76" rx="28" fill="#9b7258" stroke="${ink}" stroke-width="2.4"/>
-          <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
-          <path d="M50,75 Q58,70 65,75" fill="none" stroke="#1e1b18" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M74,71 Q82,63 90,71" fill="none" stroke="#1e1b18" stroke-width="2.8" stroke-linecap="round"/>
-          <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
-          <path d="M59,105 Q70,110 81,104" fill="none" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
         </svg>`;
       }
       if (variant === 'man-angry-frustrated') {
@@ -994,45 +982,107 @@
 
     function renderStoreComic46() {
       return `<div class="border-2 border-slate-700 rounded-xl overflow-hidden bg-[#efe8d8]">
-        <div class="relative p-4 space-y-3">
-          <!-- Backdrop rak display toko -->
-          <div class="relative bg-[#e6d2b0] border-2 border-[#b89b6a] rounded-lg p-2.5 shadow-inner">
-            <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-[#6e5633] px-1 mb-1.5">
-              <span>Rak Display Toko</span>
-              <span>Etalase Produk</span>
-            </div>
-            <div class="grid grid-cols-10 gap-1.5 bg-[#d9c198] p-2 rounded border border-[#b89b6a]">
-              <div class="bg-blue-500 h-11 rounded-sm border border-blue-700/30"></div>
-              <div class="bg-red-500 h-11 rounded-sm border border-red-700/30"></div>
-              <div class="bg-emerald-500 h-11 rounded-sm border border-emerald-700/30"></div>
-              <div class="bg-amber-400 h-11 rounded-sm border border-amber-600/30"></div>
-              <div class="bg-purple-500 h-11 rounded-sm border border-purple-700/30"></div>
-              <div class="bg-amber-500 h-11 rounded-sm border border-amber-700/30"></div>
-              <div class="bg-sky-500 h-11 rounded-sm border border-sky-700/30"></div>
-              <div class="bg-rose-400 h-11 rounded-sm border border-rose-600/30"></div>
-              <div class="bg-teal-500 h-11 rounded-sm border border-teal-700/30"></div>
-              <div class="bg-indigo-400 h-11 rounded-sm border border-indigo-600/30"></div>
-            </div>
-            <div class="h-2 bg-[#9c7b52] rounded-b mt-1"></div>
-          </div>
-          <!-- Area depan toko & karakter -->
-          <div class="bg-[#e4dcc9] border-t-2 border-[#c8b99c] rounded-lg px-3 py-2 flex items-end justify-between gap-3">
-            <div class="flex flex-col items-center shrink-0">
-              ${svgPortrait('man-neutral')}
-              <div class="w-16 h-9 bg-white border-2 border-slate-800 rounded-sm -mt-5 flex flex-col justify-center gap-1 px-2">
-                <span class="h-0.5 bg-slate-300 w-full"></span><span class="h-0.5 bg-slate-300 w-4/5"></span>
-              </div>
-              <span class="inline-block text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1">SE</span>
-            </div>
-            <div class="bg-white border-2 border-slate-800 rounded-lg px-4 py-2.5 text-xs font-medium text-slate-900 shadow max-w-xs self-center">
-              "Wah, bagus ya, Mas... Nanti saya pikir-pikir dulu deh."
-            </div>
-            <div class="text-center shrink-0">
-              ${svgPortrait('senior-smirk')}
-              <span class="inline-block text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1">Pemilik Toko</span>
-            </div>
-          </div>
-        </div>
+        <svg viewBox="0 0 760 295" class="w-full h-auto block">
+          <!-- Dinding & lantai toko -->
+          <rect x="0" y="0" width="760" height="232" fill="#f3ebd8"/>
+          <rect x="0" y="232" width="760" height="63" fill="#d8ccb4"/>
+          <line x1="0" y1="232" x2="760" y2="232" stroke="#8a7758" stroke-width="2.5"/>
+
+          <!-- Tiang rak utama kiri, tengah, kanan -->
+          <rect x="28" y="20" width="12" height="214" fill="#6b563b" rx="2"/>
+          <rect x="374" y="20" width="12" height="214" fill="#6b563b" rx="2"/>
+          <rect x="720" y="20" width="12" height="214" fill="#6b563b" rx="2"/>
+
+          <!-- Papan etalase / rak tingkat 1 -->
+          <rect x="22" y="76" width="716" height="9" fill="#9c7b52" stroke="#5c462c" stroke-width="1.2"/>
+          <!-- Papan etalase / rak tingkat 2 -->
+          <rect x="22" y="138" width="716" height="9" fill="#9c7b52" stroke="#5c462c" stroke-width="1.2"/>
+          <!-- Papan etalase / rak tingkat 3 -->
+          <rect x="22" y="198" width="716" height="9" fill="#9c7b52" stroke="#5c462c" stroke-width="1.2"/>
+
+          <!-- Produk rak 1 (botol, kotak, kaleng + label harga) -->
+          <rect x="56" y="42" width="24" height="34" rx="4" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.2"/><rect x="61" y="36" width="14" height="7" rx="2" fill="#93c5fd"/><rect x="60" y="53" width="16" height="10" fill="#eff6ff"/>
+          <rect x="92" y="48" width="32" height="28" rx="2" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/><rect x="99" y="55" width="18" height="8" fill="#fef2f2"/>
+          <rect x="136" y="39" width="22" height="37" rx="5" fill="#10b981" stroke="#064e3b" stroke-width="1.2"/><rect x="140" y="52" width="14" height="12" fill="#ecfdf5"/>
+          <rect x="172" y="46" width="36" height="30" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/><circle cx="190" cy="61" r="7" fill="#fef3c7"/>
+          <rect x="222" y="44" width="24" height="32" rx="3" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.2"/><rect x="226" y="54" width="16" height="9" fill="#f5f3ff"/>
+          <rect x="260" y="50" width="34" height="26" rx="2" fill="#ec4899" stroke="#831843" stroke-width="1.2"/>
+          <rect x="308" y="41" width="22" height="35" rx="4" fill="#06b6d4" stroke="#164e63" stroke-width="1.2"/>
+          <rect x="342" y="48" width="24" height="28" rx="2" fill="#eab308" stroke="#713f12" stroke-width="1.2"/>
+
+          <rect x="404" y="44" width="30" height="32" rx="3" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="1.2"/><rect x="410" y="53" width="18" height="9" fill="#f0f9ff"/>
+          <rect x="448" y="40" width="22" height="36" rx="5" fill="#f97316" stroke="#7c2d12" stroke-width="1.2"/>
+          <rect x="482" y="48" width="38" height="28" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><rect x="490" y="56" width="22" height="7" fill="#f0fdf4"/>
+          <rect x="534" y="43" width="24" height="33" rx="3" fill="#6366f1" stroke="#312e81" stroke-width="1.2"/>
+          <rect x="572" y="46" width="34" height="30" rx="2" fill="#e11d48" stroke="#881337" stroke-width="1.2"/>
+          <rect x="618" y="41" width="24" height="35" rx="4" fill="#14b8a6" stroke="#134e4a" stroke-width="1.2"/>
+          <rect x="654" y="49" width="36" height="27" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
+
+          <!-- Produk rak 2 -->
+          <rect x="54" y="106" width="38" height="32" rx="3" fill="#fb7185" stroke="#881337" stroke-width="1.2"/>
+          <rect x="104" y="102" width="24" height="36" rx="5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/>
+          <rect x="140" y="108" width="34" height="30" rx="2" fill="#a3e635" stroke="#3f6212" stroke-width="1.2"/>
+          <rect x="186" y="104" width="26" height="34" rx="3" fill="#c084fc" stroke="#581c87" stroke-width="1.2"/>
+          <rect x="224" y="110" width="40" height="28" rx="2" fill="#facc15" stroke="#713f12" stroke-width="1.2"/>
+          <rect x="276" y="102" width="22" height="36" rx="4" fill="#f87171" stroke="#7f1d1d" stroke-width="1.2"/>
+          <rect x="312" y="108" width="44" height="30" rx="2" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.2"/>
+
+          <rect x="406" y="106" width="34" height="32" rx="3" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>
+          <rect x="452" y="102" width="24" height="36" rx="4" fill="#34d399" stroke="#065f46" stroke-width="1.2"/>
+          <rect x="488" y="108" width="42" height="30" rx="2" fill="#818cf8" stroke="#3730a3" stroke-width="1.2"/>
+          <rect x="542" y="104" width="28" height="34" rx="3" fill="#f472b6" stroke="#831843" stroke-width="1.2"/>
+          <rect x="582" y="110" width="36" height="28" rx="2" fill="#2dd4bf" stroke="#115e59" stroke-width="1.2"/>
+          <rect x="630" y="102" width="24" height="36" rx="5" fill="#fb923c" stroke="#7c2d12" stroke-width="1.2"/>
+          <rect x="666" y="108" width="38" height="30" rx="2" fill="#a78bfa" stroke="#4c1d95" stroke-width="1.2"/>
+
+          <!-- Label harga kecil di pinggir rak -->
+          <rect x="78" y="131" width="12" height="5" fill="#fffbeb" stroke="#78716c" stroke-width="0.6"/>
+          <rect x="195" y="131" width="12" height="5" fill="#fffbeb" stroke="#78716c" stroke-width="0.6"/>
+          <rect x="485" y="70" width="12" height="5" fill="#fffbeb" stroke="#78716c" stroke-width="0.6"/>
+          <rect x="585" y="131" width="12" height="5" fill="#fffbeb" stroke="#78716c" stroke-width="0.6"/>
+
+          <!-- Produk rak 3 (karton/box besar di bawah) -->
+          <rect x="56" y="166" width="54" height="32" rx="2" fill="#d6b485" stroke="#785832" stroke-width="1.3"/>
+          <rect x="122" y="162" width="48" height="36" rx="2" fill="#c8a270" stroke="#785832" stroke-width="1.3"/>
+          <rect x="182" y="168" width="62" height="30" rx="2" fill="#debE92" stroke="#785832" stroke-width="1.3"/>
+          <rect x="256" y="164" width="52" height="34" rx="2" fill="#d6b485" stroke="#785832" stroke-width="1.3"/>
+          <rect x="408" y="166" width="58" height="32" rx="2" fill="#c8a270" stroke="#785832" stroke-width="1.3"/>
+          <rect x="478" y="162" width="52" height="36" rx="2" fill="#debE92" stroke="#785832" stroke-width="1.3"/>
+          <rect x="542" y="168" width="60" height="30" rx="2" fill="#d6b485" stroke="#785832" stroke-width="1.3"/>
+          <rect x="614" y="164" width="56" height="34" rx="2" fill="#c8a270" stroke="#785832" stroke-width="1.3"/>
+
+          <!-- Karakter SE (kiri depan) -->
+          <g transform="translate(56,144)">
+            <path d="M10,138 C12,108 26,100 50,100 C74,100 88,108 90,138 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+            <ellipse cx="50" cy="70" rx="22" ry="26" fill="#a87c63" stroke="#1e293b" stroke-width="2"/>
+            <path d="M28,64 C32,42 68,42 72,64 C62,50 38,50 28,64 Z" fill="#1e1b18"/>
+            <circle cx="42" cy="72" r="3.5" fill="#fff" stroke="#1e293b" stroke-width="1.4"/><circle cx="42" cy="72" r="1.8" fill="#1e293b"/>
+            <circle cx="58" cy="72" r="3.5" fill="#fff" stroke="#1e293b" stroke-width="1.4"/><circle cx="58" cy="72" r="1.8" fill="#1e293b"/>
+            <path d="M44,86 Q50,90 56,86" fill="none" stroke="#5c3a2c" stroke-width="2" stroke-linecap="round"/>
+            <rect x="26" y="106" width="48" height="28" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+            <line x1="33" y1="115" x2="67" y2="115" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="33" y1="123" x2="58" y2="123" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="31" y="136" width="38" height="16" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+            <text x="50" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SE</text>
+          </g>
+
+          <!-- Balon dialog -->
+          <path d="M208,162 H542 Q556,162 556,176 V204 Q556,218 542,218 H392 L378,232 L364,218 H208 Q194,218 194,204 V176 Q194,162 208,162 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+          <text x="375" y="195" text-anchor="middle" font-size="14" font-weight="500" fill="#0f172a">"Wah, bagus ya, Mas... Nanti saya pikir-pikir dulu deh."</text>
+
+          <!-- Karakter Pemilik Toko (kanan depan) -->
+          <g transform="translate(612,144)">
+            <path d="M10,138 C12,108 26,100 50,100 C74,100 88,108 90,138 Z" fill="#d8c3a5" stroke="#1e293b" stroke-width="2"/>
+            <ellipse cx="50" cy="70" rx="22" ry="26" fill="#c79b78" stroke="#1e293b" stroke-width="2"/>
+            <path d="M29,62 C36,44 64,44 71,62 C59,54 41,54 29,62 Z" fill="#334155"/>
+            <circle cx="42" cy="72" r="3.5" fill="#fff" stroke="#1e293b" stroke-width="1.4"/><circle cx="42" cy="72" r="1.8" fill="#1e293b"/>
+            <circle cx="58" cy="72" r="3.5" fill="#fff" stroke="#1e293b" stroke-width="1.4"/><circle cx="58" cy="72" r="1.8" fill="#1e293b"/>
+            <path d="M37,65 L47,63 M53,61 Q58,57 64,61" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M43,86 Q50,91 58,84" fill="none" stroke="#6b4432" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="14" y="136" width="72" height="16" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+            <text x="50" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Pemilik Toko</text>
+          </g>
+        </svg>
       </div>`;
     }
 
