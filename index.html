@@ -136,7 +136,7 @@
         <div><strong>Durasi:</strong> 15 menit</div>
         <div><strong>Jumlah Soal:</strong> 50 soal</div>
       </div>
-      <p class="text-sm text-gray-500 mb-6">Mengukur kemampuan verbal, matematika &amp; logika, serta spasial &amp; pola. Rekaman kamera &amp; layar dikirim otomatis ke Google Drive saat tes selesai.</p>
+      <p class="text-sm text-gray-500 mb-6">Mengukur kemampuan verbal, matematika &amp; logika, serta spasial &amp; pola.</p>
       <button id="btn-start-iq" onclick="openConsentModal('IQ')" class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition">
         Mulai Asesmen IQ
       </button>
@@ -634,7 +634,6 @@
       return `<svg viewBox="0 0 100 100" class="w-16 h-16 shrink-0 bg-white border border-slate-700 rounded">${content}</svg>`;
     }
 
-    // Foto ke-1: Tabel Region 19-20
     function renderIQRegionTable1920() {
       const rows = [
         ['Sumatra', '1.200', '1.020'],
@@ -680,7 +679,6 @@
       </div>`;
     }
 
-    // Foto ke-2: IQ 28 soal & pilihan A-E
     function renderIQRotation28() {
       const base = [[1,0],[2,0],[0,1],[1,1],[1,2]];
       const optA = [[1,0],[0,1],[1,1],[2,1],[2,2]];
@@ -747,7 +745,6 @@
       }</div>`;
     }
 
-    // Foto ke-3: IQ 47 opsi B & C persis buku soal
     function renderIQCubeNet47() {
       const nets = [
         {k:'A',boxes:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]},
@@ -815,7 +812,7 @@
       }
     };
 
-    /* ==================== EQ VISUALS (HIJAB TERTUTUP PENUH + KOMIK SESUAI FOTO 4–8) ==================== */
+    /* ==================== EQ VISUALS ==================== */
     const eqSectionBanners = {
       1: {
         part: 'BAGIAN 1 • MENGENALI EMOSI',
@@ -829,51 +826,59 @@
 
     function svgPortrait(variant) {
       const ink = '#1e293b';
-      const hijabBase = (mouthSvg, browSvg, eyeSvg) => `
-        <svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <path d="M22,165 C24,132 42,122 70,122 C98,122 116,132 118,165 Z" fill="#e2e8f0" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M70,18 C108,18 118,54 118,98 L124,154 C98,162 42,162 16,154 L22,98 C22,54 32,18 70,18 Z" fill="#55799e" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M70,34 C94,34 102,62 99,98 C96,120 84,129 70,129 C56,129 44,120 41,98 C38,62 46,34 70,34 Z" fill="#c79e7a" stroke="${ink}" stroke-width="2.2"/>
-          <path d="M35,112 C48,136 92,136 105,112 C110,128 96,144 70,144 C44,144 30,128 35,112 Z" fill="#55799e" stroke="${ink}" stroke-width="2.2"/>
-          ${browSvg}
-          ${eyeSvg}
-          <path d="M70,84 L70,96 L65,98" fill="none" stroke="#7c4d3b" stroke-width="2" stroke-linecap="round"/>
-          ${mouthSvg}
+      const hijab = (opts) => {
+        const {
+          brow = `<path d="M51,78 Q58,74 65,78 M75,78 Q82,74 89,78" fill="none" stroke="#3b2820" stroke-width="2.8" stroke-linecap="round"/>`,
+          eyes = `<ellipse cx="58" cy="87" rx="5.2" ry="4.4" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="58" cy="87" r="2.5" fill="#2b1e16"/><ellipse cx="82" cy="87" rx="5.2" ry="4.4" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="82" cy="87" r="2.5" fill="#2b1e16"/>`,
+          mouth = `<line x1="60" y1="108" x2="80" y2="108" stroke="#7c4d3b" stroke-width="2.6" stroke-linecap="round"/>`,
+          extra = ''
+        } = opts || {};
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M24,165 C26,133 43,124 70,124 C97,124 114,133 116,165 Z" fill="#e2e8f0" stroke="${ink}" stroke-width="2.4"/>
+          <path d="M70,22 C104,22 114,52 114,96 L120,152 C98,160 42,160 20,152 L26,96 C26,52 36,22 70,22 Z" fill="#52789e" stroke="${ink}" stroke-width="2.4"/>
+          <rect x="44" y="42" width="52" height="84" rx="26" fill="#cfa582" stroke="${ink}" stroke-width="2.2"/>
+          <path d="M36,110 C48,134 92,134 104,110 C108,126 95,142 70,142 C45,142 32,126 36,110 Z" fill="#52789e" stroke="${ink}" stroke-width="2.2"/>
+          ${brow}
+          ${eyes}
+          <path d="M70,84 L70,95 L65,97" fill="none" stroke="#7c4d3b" stroke-width="2" stroke-linecap="round"/>
+          ${mouth}
+          ${extra}
         </svg>`;
+      };
 
-      if (variant === 'hijab-neutral') {
-        return hijabBase(
-          `<line x1="58" y1="111" x2="82" y2="111" stroke="#7c4d3b" stroke-width="2.8" stroke-linecap="round"/>`,
-          `<path d="M51,78 Q58,74 65,78 M75,78 Q82,74 89,78" fill="none" stroke="#3b2820" stroke-width="3" stroke-linecap="round"/>`,
-          `<ellipse cx="58" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="58" cy="88" r="2.6" fill="#2b1e16"/><ellipse cx="82" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="82" cy="88" r="2.6" fill="#2b1e16"/>`
-        );
+      if (variant === 'hijab-neutral') return hijab();
+      if (variant === 'hijab-anxious-smile') {
+        return hijab({
+          brow: `<path d="M50,79 Q58,72 65,78 M75,78 Q82,72 90,79" fill="none" stroke="#3b2820" stroke-width="2.8" stroke-linecap="round"/>`,
+          eyes: `<ellipse cx="58" cy="87" rx="5.5" ry="4.8" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="58" cy="87.5" r="2.3" fill="#2b1e16"/><ellipse cx="82" cy="87" rx="5.5" ry="4.8" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="82" cy="87.5" r="2.3" fill="#2b1e16"/>`,
+          mouth: `<path d="M59,108 Q70,114 81,108" fill="none" stroke="#7c4d3b" stroke-width="2.5" stroke-linecap="round"/><line x1="59" y1="108" x2="62" y2="106" stroke="#7c4d3b" stroke-width="1.8"/><line x1="81" y1="108" x2="78" y2="106" stroke="#7c4d3b" stroke-width="1.8"/>`
+        });
       }
       if (variant === 'hijab-smile') {
-        return hijabBase(
-          `<path d="M58,108 Q70,119 82,108" fill="none" stroke="#7c4d3b" stroke-width="3" stroke-linecap="round"/>`,
-          `<path d="M51,76 Q58,70 65,76 M75,76 Q82,70 89,76" fill="none" stroke="#3b2820" stroke-width="3" stroke-linecap="round"/>`,
-          `<ellipse cx="58" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="58" cy="88" r="2.6" fill="#2b1e16"/><ellipse cx="82" cy="88" rx="5.5" ry="4.5" fill="#fff" stroke="${ink}" stroke-width="1.8"/><circle cx="82" cy="88" r="2.6" fill="#2b1e16"/>`
-        );
+        return hijab({
+          brow: `<path d="M51,76 Q58,71 65,76 M75,76 Q82,71 89,76" fill="none" stroke="#3b2820" stroke-width="2.8" stroke-linecap="round"/>`,
+          mouth: `<path d="M59,106 Q70,116 81,106" fill="none" stroke="#7c4d3b" stroke-width="2.8" stroke-linecap="round"/>`
+        });
       }
       if (variant === 'hijab-beam') {
-        return hijabBase(
-          `<path d="M56,106 Q70,124 84,106 Z" fill="#fff" stroke="#7c4d3b" stroke-width="2.4"/>`,
-          `<path d="M51,74 Q58,68 65,74 M75,74 Q82,68 89,74" fill="none" stroke="#3b2820" stroke-width="3" stroke-linecap="round"/>`,
-          `<path d="M52,88 Q58,82 64,88 M76,88 Q82,82 88,88" fill="none" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`
-        );
+        return hijab({
+          brow: `<path d="M51,74 Q58,68 65,74 M75,74 Q82,68 89,74" fill="none" stroke="#3b2820" stroke-width="2.8" stroke-linecap="round"/>`,
+          eyes: `<path d="M52,88 Q58,82 64,88 M76,88 Q82,82 88,88" fill="none" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`,
+          mouth: `<path d="M57,105 Q70,121 83,105 Z" fill="#fff" stroke="#7c4d3b" stroke-width="2.2"/>`
+        });
       }
       if (variant === 'hijab-tired') {
-        return hijabBase(
-          `<path d="M60,114 Q70,110 80,114" fill="none" stroke="#7c4d3b" stroke-width="2.6" stroke-linecap="round"/>`,
-          `<path d="M51,81 Q58,79 65,83 M75,83 Q82,79 89,81" fill="none" stroke="#3b2820" stroke-width="2.6" stroke-linecap="round"/>`,
-          `<path d="M52,90 L64,90 M76,90 L88,90" stroke="#2b1e16" stroke-width="2.5" stroke-linecap="round"/><path d="M52,94 Q58,97 64,94 M76,94 Q82,97 88,94" fill="none" stroke="#7c4d3b" stroke-width="1.4"/>`
-        );
+        return hijab({
+          brow: `<path d="M51,81 Q58,79 65,83 M75,83 Q82,79 89,81" fill="none" stroke="#3b2820" stroke-width="2.6" stroke-linecap="round"/>`,
+          eyes: `<path d="M52,90 L64,90 M76,90 L88,90" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/><path d="M52,94 Q58,97 64,94 M76,94 Q82,97 88,94" fill="none" stroke="#7c4d3b" stroke-width="1.5"/>`,
+          mouth: `<path d="M61,112 Q70,108 79,112" fill="none" stroke="#7c4d3b" stroke-width="2.5" stroke-linecap="round"/>`
+        });
       }
       if (variant === 'senior-neutral') {
         return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#334155" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#334155" stroke="${ink}" stroke-width="2.4"/>
           <polygon points="65,122 75,122 78,165 62,165" fill="#ca8a04" stroke="${ink}" stroke-width="1.5"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#c79b78" stroke="${ink}" stroke-width="2.5"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#c79b78" stroke="${ink}" stroke-width="2.4"/>
           <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#475569"/>
           <rect x="48" y="79" width="19" height="13" rx="2" fill="none" stroke="${ink}" stroke-width="2"/>
           <rect x="73" y="79" width="19" height="13" rx="2" fill="none" stroke="${ink}" stroke-width="2"/>
@@ -882,10 +887,24 @@
           <line x1="59" y1="106" x2="81" y2="106" stroke="#6b4432" stroke-width="2.5" stroke-linecap="round"/>
         </svg>`;
       }
+      if (variant === 'senior-angry') {
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#1e293b" stroke="${ink}" stroke-width="2.4"/>
+          <polygon points="65,122 75,122 78,165 62,165" fill="#b91c1c" stroke="${ink}" stroke-width="1.5"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#c79b78" stroke="${ink}" stroke-width="2.4"/>
+          <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#475569"/>
+          <rect x="48" y="79" width="19" height="13" rx="2" fill="none" stroke="${ink}" stroke-width="2"/>
+          <rect x="73" y="79" width="19" height="13" rx="2" fill="none" stroke="${ink}" stroke-width="2"/>
+          <line x1="67" y1="85" x2="73" y2="85" stroke="${ink}" stroke-width="2"/>
+          <path d="M49,73 L66,78 M91,73 L74,78" stroke="#1e1b18" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="57.5" cy="85.5" r="2.6" fill="${ink}"/><circle cx="82.5" cy="85.5" r="2.6" fill="${ink}"/>
+          <path d="M58,110 Q70,102 82,110" fill="none" stroke="#5c2d23" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`;
+      }
       if (variant === 'senior-smirk') {
         return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#d8c3a5" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#c79b78" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#d8c3a5" stroke="${ink}" stroke-width="2.4"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#c79b78" stroke="${ink}" stroke-width="2.4"/>
           <path d="M44,68 C52,48 88,48 96,68 C82,58 58,58 44,68 Z" fill="#334155"/>
           <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
           <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
@@ -894,10 +913,47 @@
           <path d="M59,104 Q70,111 82,102" fill="none" stroke="#6b4432" stroke-width="2.5" stroke-linecap="round"/>
         </svg>`;
       }
+      if (variant === 'man-doubt') {
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#94a3b8" stroke="${ink}" stroke-width="2.4"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#a87c63" stroke="${ink}" stroke-width="2.4"/>
+          <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
+          <path d="M50,75 Q58,70 65,75" fill="none" stroke="#1e1b18" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M74,71 Q82,63 90,71" fill="none" stroke="#1e1b18" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
+          <path d="M59,105 Q70,110 81,104" fill="none" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (variant === 'man-angry-frustrated') {
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.4"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#a87c63" stroke="${ink}" stroke-width="2.4"/>
+          <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
+          <path d="M67,69 L67,78 M73,69 L73,78" stroke="#5c3a2c" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M49,73 L65,80 M91,73 L75,80" stroke="#1e1b18" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="58" cy="85" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="85" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="85" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="85" r="2.2" fill="${ink}"/>
+          <path d="M58,110 Q64,104 70,108 Q76,104 82,110" fill="none" stroke="#5c3a2c" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (variant === 'man-blush-embarrassed') {
+        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.4"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#d9776c" stroke="${ink}" stroke-width="2.4"/>
+          <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
+          <ellipse cx="52" cy="96" rx="8" ry="4.5" fill="#ef4444" opacity="0.45"/>
+          <ellipse cx="88" cy="96" rx="8" ry="4.5" fill="#ef4444" opacity="0.45"/>
+          <path d="M51,78 L65,75 M89,78 L75,75" stroke="#1e1b18" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="58" cy="85" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="85" r="2.2" fill="${ink}"/>
+          <circle cx="82" cy="85" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="85" r="2.2" fill="${ink}"/>
+          <path d="M60,108 Q70,104 80,108" fill="none" stroke="#5c2d23" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
       if (variant === 'man-neutral') {
         return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#a87c63" stroke="${ink}" stroke-width="2.5"/>
+          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.4"/>
+          <rect x="42" y="46" width="56" height="76" rx="28" fill="#a87c63" stroke="${ink}" stroke-width="2.4"/>
           <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
           <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
           <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
@@ -905,20 +961,9 @@
           <path d="M60,104 Q70,109 80,104" fill="none" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
         </svg>`;
       }
-      if (variant === 'man-concerned') {
-        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
-          <ellipse cx="70" cy="84" rx="28" ry="34" fill="#a87c63" stroke="${ink}" stroke-width="2.5"/>
-          <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
-          <circle cx="58" cy="83" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
-          <circle cx="82" cy="83" r="4.1" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
-          <path d="M51,74 L64,78 M89,74 L76,78" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="60" y1="106" x2="80" y2="106" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>`;
-      }
       return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-        <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.5"/>
-        <ellipse cx="70" cy="84" rx="28" ry="34" fill="#a87c63" stroke="${ink}" stroke-width="2.5"/>
+        <path d="M16,165 C18,128 38,118 70,118 C102,118 122,128 124,165 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="2.4"/>
+        <rect x="42" y="46" width="56" height="76" rx="28" fill="#a87c63" stroke="${ink}" stroke-width="2.4"/>
         <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
         <circle cx="58" cy="83" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
         <circle cx="82" cy="83" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
@@ -940,7 +985,6 @@
       </div>`;
     }
 
-    // Foto ke-5: SE & Pemilik Toko di rak buku
     function renderStoreComic46() {
       return `<div class="border-2 border-slate-700 rounded-xl overflow-hidden bg-[#efe8d8]">
         <div class="relative p-4 space-y-3">
@@ -969,7 +1013,6 @@
       </div>`;
     }
 
-    // Foto ke-6: Direktur menunjuk ke ASM dengan grafik TARGET +30%
     function renderTargetComic1214() {
       return `<div class="border-2 border-slate-700 rounded-xl bg-[#dce3dc] p-4 space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
@@ -990,7 +1033,7 @@
             </div>
             <div class="flex items-end justify-around w-full pt-1">
               <div class="text-center">${svgPortrait('senior-neutral')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">Direktur</div></div>
-              <div class="text-center">${svgPortrait('man-concerned')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">ASM</div></div>
+              <div class="text-center">${svgPortrait('man-doubt')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">ASM</div></div>
             </div>
           </div>
         </div>
@@ -1008,7 +1051,6 @@
       </div>`;
     }
 
-    // Foto ke-7: EQ 26 komik 2 frame
     function renderComic26() {
       return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2">
         <div class="border-2 border-slate-800 bg-[#f1efe9] p-3 relative flex flex-col justify-between gap-2">
@@ -1027,13 +1069,18 @@
             <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5">Telepon dari SE</span>
             <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs leading-snug">"Pak, Toko Jaya Abadi pindah ke produk kompetitor mulai bulan ini."</div>
           </div>
-          <div class="text-center">${svgPortrait('man-concerned')}<div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">SE</div></div>
+          <div class="flex items-center justify-center gap-1">
+            <div class="text-center relative">
+              ${svgPortrait('man-angry-frustrated')}
+              <div class="w-5 h-11 bg-slate-900 rounded-full border border-slate-600 absolute top-14 left-3"></div>
+              <div class="text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1 inline-block">SE</div>
+            </div>
+          </div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
         </div>
       </div>`;
     }
 
-    // Foto ke-4: EQ 32 frame 1 & 2 gembira/senyum
     function renderComic32() {
       return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-2">
         <div class="border-2 border-slate-800 bg-[#fdf3d7] p-3 relative flex flex-col justify-between gap-2">
@@ -1046,7 +1093,9 @@
           <span class="inline-block bg-white border border-slate-800 text-[11px] font-bold px-2.5 py-0.5 self-start">Pukul 14.00 • meninjau kontrak perpanjangan distributor</span>
           <div class="flex flex-col items-center">
             ${svgPortrait('hijab-smile')}
-            <div class="w-16 h-6 bg-[#b48a5a] border border-slate-800 rounded-sm mt-1"></div>
+            <div class="w-24 h-7 bg-[#9a7248] border-2 border-slate-800 rounded-sm -mt-3 flex items-center justify-center">
+              <div class="w-12 h-3 bg-white border border-slate-700"></div>
+            </div>
           </div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
         </div>
@@ -1095,7 +1144,6 @@
       </div>`;
     }
 
-    // Foto ke-8: EQ 51-54 komik 3 frame
     function renderPresentationComic5154() {
       return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
         <div class="border-2 border-slate-800 bg-[#e8ece8] p-3 relative flex flex-col justify-between gap-2">
@@ -1113,7 +1161,7 @@
         </div>
         <div class="border-2 border-slate-800 bg-[#e8ece8] p-3 relative flex flex-col justify-between gap-2">
           <div class="bg-white border-2 border-slate-800 rounded p-2 text-xs text-center">"Angka ini tidak masuk akal. Dari mana dasarnya?"</div>
-          <div class="text-center">${svgPortrait('senior-neutral')}<div class="text-[10px] font-bold bg-white border px-1.5 py-0.5 rounded mt-1 inline-block">Presdir</div></div>
+          <div class="text-center">${svgPortrait('senior-angry')}<div class="text-[10px] font-bold bg-white border px-1.5 py-0.5 rounded mt-1 inline-block">Presdir</div></div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
         </div>
         <div class="border-2 border-slate-800 bg-[#e8ece8] p-3 relative flex flex-col justify-between gap-2">
@@ -1123,7 +1171,7 @@
           </div>
           <div class="text-center relative">
             <span class="inline-block w-2 h-2 rounded-full border border-slate-700 bg-white mb-0.5"></span>
-            ${svgPortrait('man-concerned')}
+            ${svgPortrait('man-blush-embarrassed')}
             <div class="text-[10px] font-bold bg-white border px-1.5 py-0.5 rounded mt-1 inline-block">RSM</div>
           </div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
@@ -1131,7 +1179,6 @@
       </div>`;
     }
 
-    // EQ 21 & 31: Body map dengan lengan/tangan lengkap
     function renderBodyMap(points) {
       return `<div class="bg-slate-50 border rounded-lg p-3 my-2 flex flex-col sm:flex-row items-center gap-4">
         <svg viewBox="0 0 130 145" class="w-28 h-32 shrink-0">
@@ -1168,7 +1215,7 @@
     const eqMatrixGroups = [
       {
         start: 1, end: 3, badge: '1–3', mode: 'recognize',
-        visual: renderPortraitPair('hijab-neutral', 'hijab-smile'),
+        visual: renderPortraitPair('hijab-neutral', 'hijab-anxious-smile'),
         lead: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?',
         items: { 1: 'SENANG', 2: 'CEMAS', 3: 'MARAH' }
       },
@@ -1271,7 +1318,7 @@
     const eqItemVisuals = {
       7: renderFilmstripPure([svgPortrait('hijab-beam'), svgPortrait('hijab-smile'), svgPortrait('hijab-tired')]),
       11: renderWhatsAppCard('DISTRIBUTOR • WHATSAPP', 'Iya, Pak, programnya bagus sekali. Cuma memang gudang kami sekarang lagi penuh ya, Pak. Nanti kalau sudah longgar saya kabari.'),
-      15: renderFilmstripPure([svgPortrait('man-neutral'), svgPortrait('man-surprised'), svgPortrait('man-concerned')]),
+      15: renderFilmstripPure([svgPortrait('man-neutral'), svgPortrait('man-surprised'), svgPortrait('man-angry-frustrated')]),
       19: renderWhatsAppCard('SE • WHATSAPP KE ASM', 'Gpp, Pak, saya bisa kok pegang area tambahan itu. Toh selama ini juga sudah biasa lembur.'),
       20: renderWhatsAppCard('REKAN RSM • GRUP WHATSAPP', 'Wah, selamat ya, Bro. Memang rezeki orang beda-beda.'),
       21: renderBodyMap([{area:'Kepala',desc:'Sulit fokus, ingin menyendiri'},{area:'Dada',desc:'Dada terasa berat'},{area:'Kaki',desc:'Kaki terasa berat dan lamban'}]),
