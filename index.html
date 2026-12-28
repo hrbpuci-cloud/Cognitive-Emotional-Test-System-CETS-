@@ -828,55 +828,57 @@
       const ink = '#1e293b';
       const hijab = (opts) => {
         const {
-          brow = `<path d="M51,83 Q58,79 65,83 M75,83 Q82,79 89,83" fill="none" stroke="#c88d87" stroke-width="3.2" stroke-linecap="round"/>`,
-          eyes = `<ellipse cx="58" cy="91" rx="4.6" ry="3.8" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="91" r="2.2" fill="#2b1e16"/><ellipse cx="82" cy="91" rx="4.6" ry="3.8" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="91" r="2.2" fill="#2b1e16"/>`,
-          mouth = `<path d="M61,111 Q70,115 79,111" fill="none" stroke="#c88d87" stroke-width="3.2" stroke-linecap="round"/>`
+          brow = `<path d="M53,82 Q59,78 65,82 M75,82 Q81,78 87,82" fill="none" stroke="#c88d87" stroke-width="3" stroke-linecap="round"/>`,
+          eyes = `<ellipse cx="59" cy="90" rx="4.4" ry="3.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="59" cy="90" r="2.1" fill="#2b1e16"/><ellipse cx="81" cy="90" rx="4.4" ry="3.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="81" cy="90" r="2.1" fill="#2b1e16"/>`,
+          mouth = `<path d="M62,109 Q70,113 78,109" fill="none" stroke="#c88d87" stroke-width="3" stroke-linecap="round"/>`,
+          extra = ''
         } = opts || {};
-        return `<svg viewBox="0 0 140 168" class="w-32 h-36 mx-auto">
-          <!-- Baju abu-abu lembut -->
-          <path d="M22,166 C23,138 42,130 70,130 C98,130 117,138 118,166 Z" fill="#cbd5e1"/>
-          <!-- Kerudung utama (abu-abu kebiruan membingkai wajah) -->
-          <path d="M70,12 C105,12 117,44 117,96 C117,118 112,132 103,140 C86,148 54,148 37,140 C28,132 23,118 23,96 C23,44 35,12 70,12 Z" fill="#64748b"/>
-          <!-- Wajah -->
-          <ellipse cx="70" cy="92" rx="28" ry="34" fill="#f3d2c3"/>
+        return `<svg viewBox="0 0 140 160" class="w-28 h-32 mx-auto">
+          <!-- Baju proporsional -->
+          <path d="M28,158 C30,134 46,127 70,127 C94,127 110,134 112,158 Z" fill="#cbd5e1"/>
+          <!-- Kerudung proporsional (tidak lonjong ke atas) -->
+          <path d="M70,27 C99,27 110,54 110,95 C110,115 105,129 97,136 C83,144 57,144 43,136 C35,129 30,115 30,95 C30,54 41,27 70,27 Z" fill="#64748b"/>
+          <!-- Wajah bulat/oval normal -->
+          <ellipse cx="70" cy="92" rx="25" ry="30" fill="#f3d2c3"/>
           <!-- Ciput / inner di bagian atas (dahi atas) -->
-          <path d="M43,75 C47,54 93,54 97,75 C87,64 53,64 43,75 Z" fill="#cbd5e1"/>
-          <path d="M42,78 C46,58 94,58 98,78" fill="none" stroke="#e5b8a6" stroke-width="4" stroke-linecap="round"/>
-          <!-- Drape kerudung di bawah dagu (bukan ciput) -->
-          <path d="M35,122 C49,144 91,144 105,122 C105,137 92,150 70,150 C48,150 35,137 35,122 Z" fill="#526278"/>
-          <path d="M46,138 Q62,147 84,141" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+          <path d="M46,76 C50,58 90,58 94,76 C84,67 56,67 46,76 Z" fill="#cbd5e1"/>
+          <path d="M45,79 C49,62 91,62 95,79" fill="none" stroke="#e5b8a6" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Lipatan jilbab di bawah dagu -->
+          <path d="M41,118 C53,137 87,137 99,118 C99,131 87,142 70,142 C53,142 41,131 41,118 Z" fill="#526278"/>
           ${brow}
           ${eyes}
           ${mouth}
+          ${extra}
         </svg>`;
       };
 
       if (variant === 'hijab-neutral') return hijab();
       if (variant === 'hijab-anxious-smile') {
         return hijab({
-          brow: `<path d="M50,84 Q58,76 65,83 M75,83 Q82,76 90,84" fill="none" stroke="#9e6762" stroke-width="3" stroke-linecap="round"/>`,
-          eyes: `<ellipse cx="58" cy="91" rx="5" ry="4.4" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="91.5" r="2.2" fill="#2b1e16"/><ellipse cx="82" cy="91" rx="5" ry="4.4" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="91.5" r="2.2" fill="#2b1e16"/>`,
-          mouth: `<path d="M60,111 Q70,117 80,111" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`
+          brow: `<path d="M52,83 Q59,76 65,82 M75,82 Q81,76 88,83" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`,
+          eyes: `<ellipse cx="59" cy="90" rx="4.8" ry="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="59" cy="90.5" r="2.1" fill="#2b1e16"/><ellipse cx="81" cy="90" rx="4.8" ry="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="81" cy="90.5" r="2.1" fill="#2b1e16"/>`,
+          mouth: `<path d="M61,109 Q70,115 79,109" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`
         });
       }
       if (variant === 'hijab-smile') {
         return hijab({
-          brow: `<path d="M51,81 Q58,76 65,81 M75,81 Q82,76 89,81" fill="none" stroke="#c88d87" stroke-width="3" stroke-linecap="round"/>`,
-          mouth: `<path d="M60,109 Q70,119 80,109" fill="none" stroke="#b5746e" stroke-width="3" stroke-linecap="round"/>`
+          brow: `<path d="M53,80 Q59,75 65,80 M75,80 Q81,75 87,80" fill="none" stroke="#c88d87" stroke-width="2.8" stroke-linecap="round"/>`,
+          mouth: `<path d="M61,107 Q70,117 79,107" fill="none" stroke="#b5746e" stroke-width="3" stroke-linecap="round"/>`
         });
       }
       if (variant === 'hijab-beam') {
         return hijab({
-          brow: `<path d="M51,79 Q58,74 65,79 M75,79 Q82,74 89,79" fill="none" stroke="#c88d87" stroke-width="3" stroke-linecap="round"/>`,
-          eyes: `<path d="M52,92 Q58,86 64,92 M76,92 Q82,86 88,92" fill="none" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`,
-          mouth: `<path d="M59,109 Q70,122 81,109 Z" fill="#fff" stroke="#b5746e" stroke-width="2.2"/>`
+          brow: `<path d="M53,78 Q59,73 65,78 M75,78 Q81,73 87,78" fill="none" stroke="#c88d87" stroke-width="2.8" stroke-linecap="round"/>`,
+          eyes: `<path d="M54,91 Q59,85 64,91 M76,91 Q81,85 86,91" fill="none" stroke="#2b1e16" stroke-width="2.5" stroke-linecap="round"/>`,
+          mouth: `<path d="M60,107 Q70,119 80,107 Z" fill="#fff" stroke="#b5746e" stroke-width="2.2"/>`
         });
       }
       if (variant === 'hijab-tired') {
         return hijab({
-          brow: `<path d="M51,85 Q58,83 65,87 M75,87 Q82,83 89,85" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`,
-          eyes: `<path d="M52,93 L64,93 M76,93 L88,93" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`,
-          mouth: `<path d="M61,114 Q70,110 79,114" fill="none" stroke="#9e6762" stroke-width="2.8" stroke-linecap="round"/>`
+          brow: `<path d="M52,85 Q59,83 65,86 M75,86 Q81,83 88,85" fill="none" stroke="#8a6a66" stroke-width="2.6" stroke-linecap="round"/>`,
+          eyes: `<path d="M53,92 L65,92 M75,92 L87,92" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`,
+          mouth: `<path d="M62,113 Q70,110 78,113" fill="none" stroke="#8a6a66" stroke-width="2.6" stroke-linecap="round"/>`,
+          extra: `<path d="M54,95.5 Q59,98 64,95.5 M76,95.5 Q81,98 86,95.5" fill="none" stroke="#b8958f" stroke-width="1.5" stroke-linecap="round"/>`
         });
       }
       if (variant === 'senior-neutral') {
@@ -962,7 +964,7 @@
           <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
           <circle cx="58" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
           <circle cx="82" cy="83" r="4.2" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
-          <path d="M51,74 Q58,71 64,74 M76,74 Q82,71 89,74" fill="none" stroke="${ink}" stroke-width="2"/>
+          <path d="M51,74 Q58,71 64,74 M76,74 Q82,71 89,74" fill="none" stroke="#1e1b18" stroke-width="2"/>
           <path d="M60,104 Q70,109 80,104" fill="none" stroke="#5c3a2c" stroke-width="2.4" stroke-linecap="round"/>
         </svg>`;
       }
@@ -972,7 +974,7 @@
         <path d="M43,72 C46,44 94,44 97,72 C88,54 52,54 43,72 Z" fill="#1e1b18"/>
         <circle cx="58" cy="83" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="58" cy="83" r="2.2" fill="${ink}"/>
         <circle cx="82" cy="83" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="82" cy="83" r="2.2" fill="${ink}"/>
-        <path d="M50,71 Q58,66 65,72 M75,72 Q82,66 90,71" fill="none" stroke="${ink}" stroke-width="2.2"/>
+        <path d="M50,71 Q58,66 65,72 M75,72 Q82,66 90,71" fill="none" stroke="#1e1b18" stroke-width="2.2"/>
         <ellipse cx="70" cy="105" rx="6" ry="4" fill="#7f1d1d" stroke="${ink}" stroke-width="1.6"/>
       </svg>`;
     }
@@ -993,15 +995,31 @@
     function renderStoreComic46() {
       return `<div class="border-2 border-slate-700 rounded-xl overflow-hidden bg-[#efe8d8]">
         <div class="relative p-4 space-y-3">
-          <div class="h-20 bg-[#e8d5b5] grid grid-cols-10 gap-1.5 p-2 rounded border border-amber-900/20">
-            <div class="bg-blue-500 rounded-sm"></div><div class="bg-red-500 rounded-sm"></div><div class="bg-emerald-500 rounded-sm"></div><div class="bg-amber-400 rounded-sm"></div>
-            <div class="bg-purple-500 rounded-sm"></div><div class="bg-amber-500 rounded-sm"></div><div class="bg-sky-500 rounded-sm"></div><div class="bg-rose-400 rounded-sm"></div>
-            <div class="bg-teal-500 rounded-sm"></div><div class="bg-indigo-400 rounded-sm"></div>
+          <!-- Backdrop rak display toko -->
+          <div class="relative bg-[#e6d2b0] border-2 border-[#b89b6a] rounded-lg p-2.5 shadow-inner">
+            <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-[#6e5633] px-1 mb-1.5">
+              <span>Rak Display Toko</span>
+              <span>Etalase Produk</span>
+            </div>
+            <div class="grid grid-cols-10 gap-1.5 bg-[#d9c198] p-2 rounded border border-[#b89b6a]">
+              <div class="bg-blue-500 h-11 rounded-sm border border-blue-700/30"></div>
+              <div class="bg-red-500 h-11 rounded-sm border border-red-700/30"></div>
+              <div class="bg-emerald-500 h-11 rounded-sm border border-emerald-700/30"></div>
+              <div class="bg-amber-400 h-11 rounded-sm border border-amber-600/30"></div>
+              <div class="bg-purple-500 h-11 rounded-sm border border-purple-700/30"></div>
+              <div class="bg-amber-500 h-11 rounded-sm border border-amber-700/30"></div>
+              <div class="bg-sky-500 h-11 rounded-sm border border-sky-700/30"></div>
+              <div class="bg-rose-400 h-11 rounded-sm border border-rose-600/30"></div>
+              <div class="bg-teal-500 h-11 rounded-sm border border-teal-700/30"></div>
+              <div class="bg-indigo-400 h-11 rounded-sm border border-indigo-600/30"></div>
+            </div>
+            <div class="h-2 bg-[#9c7b52] rounded-b mt-1"></div>
           </div>
-          <div class="flex items-end justify-between gap-3 pt-1">
+          <!-- Area depan toko & karakter -->
+          <div class="bg-[#e4dcc9] border-t-2 border-[#c8b99c] rounded-lg px-3 py-2 flex items-end justify-between gap-3">
             <div class="flex flex-col items-center shrink-0">
               ${svgPortrait('man-neutral')}
-              <div class="w-16 h-10 bg-white border-2 border-slate-800 rounded-sm -mt-6 flex flex-col justify-center gap-1 px-2">
+              <div class="w-16 h-9 bg-white border-2 border-slate-800 rounded-sm -mt-5 flex flex-col justify-center gap-1 px-2">
                 <span class="h-0.5 bg-slate-300 w-full"></span><span class="h-0.5 bg-slate-300 w-4/5"></span>
               </div>
               <span class="inline-block text-[10px] font-bold bg-white border px-2 py-0.5 rounded mt-1">SE</span>
@@ -1021,9 +1039,7 @@
     function renderTargetComic1214() {
       return `<div class="border-2 border-slate-700 rounded-xl bg-[#eaede7] p-4">
         <svg viewBox="0 0 760 320" class="w-full h-auto rounded">
-          <!-- Lantai bawah -->
           <rect x="0" y="268" width="760" height="52" fill="#cfd6cb"/>
-          <!-- Panel TARGET +30% -->
           <rect x="16" y="34" width="212" height="176" fill="#ffffff" stroke="#8a9196" stroke-width="2.5"/>
           <text x="30" y="64" font-size="16" font-weight="700" fill="#6b7280" font-family="sans-serif">TARGET +30%</text>
           <rect x="36" y="168" width="22" height="28" fill="#94a9c9"/>
@@ -1033,11 +1049,9 @@
           <rect x="164" y="92" width="22" height="104" fill="#94a9c9"/>
           <rect x="196" y="60" width="22" height="136" fill="#4f7c58"/>
 
-          <!-- Speech bubble ASM -->
           <path d="M412,18 H676 Q694,18 694,36 V78 Q694,96 676,96 H588 L573,154 L558,96 H412 Q394,96 394,78 V36 Q394,18 412,18 Z" fill="#ffffff" stroke="#2c3034" stroke-width="2.4"/>
           <text x="544" y="63" text-anchor="middle" font-size="17" fill="#23272a" font-family="sans-serif">Siap, Pak. Nanti kami usahakan.</text>
 
-          <!-- Direktur (kiri, menunjuk ke grafik/ASM) -->
           <g transform="translate(230,136)">
             <ellipse cx="64" cy="48" rx="22" ry="27" fill="#cfa684" stroke="#2c3034" stroke-width="2"/>
             <path d="M42,46 C44,24 84,24 86,46 C76,34 52,34 42,46 Z" fill="#2b2d30"/>
@@ -1048,27 +1062,21 @@
             <line x1="62" y1="47" x2="66" y2="47" stroke="#2c3034" stroke-width="2"/>
             <circle cx="54" cy="47.5" r="2.2" fill="#23272a"/><circle cx="74" cy="47.5" r="2.2" fill="#23272a"/>
             <line x1="55" y1="65" x2="73" y2="65" stroke="#784b3e" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Badan & dasi kuning -->
             <path d="M24,142 L28,84 Q64,74 100,84 L104,142 Z" fill="#323b4a" stroke="#2c3034" stroke-width="2"/>
             <polygon points="60,82 68,82 71,136 64,144 57,136" fill="#a88b32" stroke="#2c3034" stroke-width="1.5"/>
-            <!-- Lengan menunjuk ke kanan -->
             <path d="M92,88 L156,102 L152,122 L88,112 Z" fill="#323b4a" stroke="#2c3034" stroke-width="2" stroke-linejoin="round"/>
             <circle cx="163" cy="112" r="11" fill="#cfa684" stroke="#2c3034" stroke-width="2"/>
           </g>
 
-          <!-- ASM (kanan, bersedekap, alis terangkat & senyum tipis ragu) -->
           <g transform="translate(508,136)">
             <ellipse cx="64" cy="48" rx="22" ry="27" fill="#9a7156" stroke="#2c3034" stroke-width="2"/>
             <path d="M42,46 C44,24 84,24 86,46 C76,34 52,34 42,46 Z" fill="#1d1f22"/>
             <ellipse cx="41" cy="52" rx="5.5" ry="9" fill="#9a7156" stroke="#2c3034" stroke-width="1.8"/>
             <ellipse cx="87" cy="52" rx="5.5" ry="9" fill="#9a7156" stroke="#2c3034" stroke-width="1.8"/>
-            <!-- Alis ragu (terangkat) -->
             <path d="M47,40 Q54,35 60,40" fill="none" stroke="#1d1f22" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M68,38 Q74,31 81,38" fill="none" stroke="#1d1f22" stroke-width="2.6" stroke-linecap="round"/>
             <circle cx="54" cy="47.5" r="2.3" fill="#23272a"/><circle cx="74" cy="47.5" r="2.3" fill="#23272a"/>
-            <!-- Senyum tipis ragu -->
             <path d="M55,65 Q64,69 74,64" fill="none" stroke="#5b3b30" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Baju abu-abu & tangan bersedekap -->
             <path d="M22,142 L26,84 Q64,75 102,84 L106,142 Z" fill="#8e959e" stroke="#2c3034" stroke-width="2"/>
             <rect x="34" y="106" width="62" height="16" rx="8" fill="#8e959e" stroke="#2c3034" stroke-width="2"/>
             <rect x="38" y="118" width="56" height="15" rx="7.5" fill="#8e959e" stroke="#2c3034" stroke-width="2"/>
