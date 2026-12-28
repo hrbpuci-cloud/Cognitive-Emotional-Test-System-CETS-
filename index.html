@@ -153,7 +153,7 @@
     <div class="bg-white p-10 rounded-xl shadow-md w-full max-w-lg text-center space-y-4">
       <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl">✓</div>
       <h2 class="text-2xl font-bold text-gray-800">Tes Telah Disubmit</h2>
-      <p class="text-gray-600 text-sm">Hasil tersimpan di penyimpanan lokal browser (<code>localStorage</code>). Unduh file rekaman jika diperlukan untuk arsip organizer.</p>
+      <p id="submit-status-text" class="text-gray-600 text-sm">Hasil telah dikirim ke Google Spreadsheet. Unduh file rekaman jika diperlukan untuk arsip organizer.</p>
       <div id="download-links" class="flex flex-wrap justify-center gap-2"></div>
       <div class="flex justify-center gap-3 pt-2">
         <button onclick="showSection('view-menu')" class="bg-gray-800 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-gray-900">Kembali ke Menu</button>
@@ -167,11 +167,11 @@
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Dashboard Organizer</h1>
-        <p class="text-sm text-gray-500">Data tersimpan di browser lokal perangkat ini</p>
+        <p class="text-sm text-gray-500">Data tersinkronisasi dengan Google Spreadsheet (Result IQ &amp; Result EQ)</p>
       </div>
       <div class="flex flex-wrap gap-2">
+        <button onclick="loadOrganizerDashboard()" class="text-sm text-blue-700 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-lg font-semibold">Refresh</button>
         <button onclick="exportResultsJSON()" class="text-sm text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-lg font-semibold">Export JSON</button>
-        <button onclick="resetLocalResults()" class="text-sm text-amber-700 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-lg font-semibold">Reset Data Lokal</button>
         <button onclick="handleLogout()" class="text-sm text-red-600 bg-red-50 hover:bg-red-100 px-4 py-2 rounded-lg font-semibold">Log Out</button>
       </div>
     </div>
@@ -237,12 +237,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'cets_results_v1';
-    const USERS = [
-      { id: 'admin', password: 'admin123', nama: 'Organizer', role: 'organizer' },
-      { id: 'user01', password: '12345', nama: 'Peserta 01', role: 'user' },
-      { id: 'user02', password: '12345', nama: 'Peserta 02', role: 'user' }
-    ];
+    // Ganti URL di bawah ini dengan Web App URL (/exec) dari Google Apps Script Anda
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID/exec';
+    const CACHE_KEY = 'cets_cache_v1';
 
     const MAX_VIOLATIONS = 3;
     let currentUser = null, currentTestType = null, pendingTestType = null;
@@ -251,11 +248,29 @@
     let screenStream = null, screenRecorder = null, screenChunks = [];
     let violationCount = 0, testActive = false;
 
-    function loadStore() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    async function callApi(action, payload = {}) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
     }
-    function saveStore(store) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+
+    function saveCache(key, data) {
+      try {
+        const all = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+        all[key] = data;
+        localStorage.setItem(CACHE_KEY, JSON.stringify(all));
+      } catch {}
+    }
+
+    function loadCache(key) {
+      try {
+        const all = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+        return all[key] || null;
+      } catch { return null; }
     }
 
     document.addEventListener('visibilitychange', () => { if (testActive && document.hidden) registerViolation(); });
@@ -266,28 +281,51 @@
       document.getElementById(sectionId).classList.remove('hidden');
     }
 
-    function handleLogin() {
+    async function handleLogin() {
       const id = document.getElementById('login-id').value.trim();
       const pw = document.getElementById('login-pw').value.trim();
       const errEl = document.getElementById('login-error');
-      const found = USERS.find(u => u.id === id && u.password === pw);
-      if (!found) {
-        errEl.innerText = 'ID atau Password tidak valid.';
+      const btn = document.getElementById('btn-login');
+
+      if (!id || !pw) {
+        errEl.innerText = 'ID dan Password wajib diisi.';
         errEl.classList.remove('hidden');
         return;
       }
+
+      btn.disabled = true;
+      btn.innerText = 'Memeriksa...';
       errEl.classList.add('hidden');
-      const store = loadStore();
-      const rec = store[found.id] || {};
-      currentUser = { ...found, doneIQ: !!rec.iq, doneEQ: !!rec.eq };
-      if (found.role === 'organizer') {
-        showSection('view-organizer');
-        loadOrganizerDashboard();
-      } else {
-        document.getElementById('welcome-name').innerText = found.nama;
-        document.getElementById('menu-user-name').innerText = `${found.nama} (${found.id})`;
-        updateMenuBadges();
-        showSection('view-welcome');
+
+      try {
+        const res = await callApi('login', { id, password: pw });
+        if (res.status !== 'success') {
+          errEl.innerText = res.message || 'ID atau Password tidak valid.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        currentUser = {
+          id: res.id,
+          nama: res.nama,
+          role: res.role,
+          doneIQ: !!res.doneIQ,
+          doneEQ: !!res.doneEQ
+        };
+        if (currentUser.role === 'organizer') {
+          showSection('view-organizer');
+          await loadOrganizerDashboard();
+        } else {
+          document.getElementById('welcome-name').innerText = currentUser.nama;
+          document.getElementById('menu-user-name').innerText = `${currentUser.nama} (${currentUser.id})`;
+          updateMenuBadges();
+          showSection('view-welcome');
+        }
+      } catch (err) {
+        errEl.innerText = 'Gagal terhubung ke server Apps Script: ' + (err.message || err);
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Masuk';
       }
     }
 
@@ -482,33 +520,6 @@
       opts: { A: 'Opsi A', B: 'Opsi B', C: 'Opsi C', D: 'Opsi D', E: 'Opsi E' }
     }));
 
-    const keyIQ = {
-      1:{k:'A',a:'V'},2:{k:'C',a:'M'},3:{k:'E',a:'S'},4:{k:'C',a:'M'},5:{k:'E',a:'V'},
-      6:{k:'A',a:'M'},7:{k:'B',a:'M'},8:{k:'B',a:'V'},9:{k:'A',a:'S'},10:{k:'B',a:'M'},
-      11:{k:'E',a:'V'},12:{k:'A',a:'M'},13:{k:'C',a:'M'},14:{k:'A',a:'V'},15:{k:'A',a:'M'},
-      16:{k:'E',a:'S'},17:{k:'D',a:'M'},18:{k:'D',a:'V'},19:{k:'E',a:'M'},20:{k:'D',a:'M'},
-      21:{k:'E',a:'V'},22:{k:'D',a:'M'},23:{k:'C',a:'S'},24:{k:'C',a:'M'},25:{k:'A',a:'V'},
-      26:{k:'D',a:'M'},27:{k:'B',a:'M'},28:{k:'A',a:'S'},29:{k:'C',a:'V'},30:{k:'D',a:'M'},
-      31:{k:'C',a:'M'},32:{k:'E',a:'V'},33:{k:'C',a:'M'},34:{k:'A',a:'S'},35:{k:'B',a:'M'},
-      36:{k:'A',a:'V'},37:{k:'B',a:'M'},38:{k:'B',a:'S'},39:{k:'E',a:'V'},40:{k:'D',a:'M'},
-      41:{k:'B',a:'M'},42:{k:'D',a:'V'},43:{k:'D',a:'S'},44:{k:'A',a:'M'},45:{k:'C',a:'M'},
-      46:{k:'E',a:'V'},47:{k:'E',a:'S'},48:{k:'C',a:'M'},49:{k:'B',a:'V'},50:{k:'D',a:'M'}
-    };
-
-    const keyEQ = {
-      1:{1:1,2:2,3:1,4:0,5:0},2:{1:0,2:1,3:2,4:1,5:0},3:{1:2,2:1,3:0,4:0,5:0},4:{1:1,2:2,3:1,4:0,5:0},5:{1:0,2:0,3:1,4:2,5:1},6:{1:2,2:1,3:0,4:0,5:0},
-      7:{A:2,B:0,C:1,D:0,E:0},8:{1:2,2:1,3:0,4:0,5:0},9:{1:0,2:0,3:1,4:2,5:1},10:{1:2,2:1,3:0,4:0,5:0},11:{A:0,B:0,C:1,D:2,E:0},12:{1:2,2:1,3:0,4:0,5:0},
-      13:{1:0,2:0,3:1,4:2,5:1},14:{1:1,2:2,3:1,4:0,5:0},15:{A:1,B:0,C:2,D:0,E:0},16:{1:0,2:1,3:2,4:1,5:0},17:{1:1,2:2,3:1,4:0,5:0},18:{1:2,2:1,3:0,4:0,5:0},
-      19:{A:0,B:2,C:0,D:1,E:0},20:{A:1,B:0,C:0,D:0,E:2},21:{A:2,B:0,C:0,D:0,E:1},22:{A:1,B:0,C:0,D:0,E:2},23:{1:0,2:0,3:1,4:2,5:1},24:{1:1,2:2,3:1,4:0,5:0},
-      25:{1:0,2:0,3:1,4:2,5:1},26:{A:0,B:1,C:2,D:0,E:0},27:{A:1,B:2,C:0,D:0,E:0},28:{1:0,2:0,3:0,4:1,5:2},29:{1:2,2:1,3:0,4:0,5:0},30:{1:1,2:2,3:1,4:0,5:0},
-      31:{A:1,B:0,C:0,D:2,E:0},32:{A:0,B:0,C:1,D:0,E:2},33:{A:0,B:1,C:2,D:0,E:1},34:{A:0,B:2,C:0,D:0,E:1},35:{A:0,B:1,C:0,D:2,E:0},36:{A:2,B:0,C:1,D:0,E:0},
-      37:{A:2,B:1,C:0,D:0,E:0},38:{A:0,B:1,C:1,D:0,E:2},39:{A:0,B:1,C:0,D:2,E:0},40:{A:0,B:2,C:0,D:1,E:0},41:{A:1,B:0,C:2,D:0,E:0},42:{A:0,B:1,C:0,D:2,E:0},
-      43:{1:0,2:0,3:0,4:1,5:2},44:{1:1,2:2,3:1,4:0,5:0},45:{1:0,2:0,3:1,4:2,5:1},46:{1:1,2:2,3:1,4:0,5:0},47:{1:2,2:1,3:0,4:0,5:0},48:{1:0,2:0,3:0,4:1,5:2},
-      49:{1:0,2:1,3:2,4:1,5:0},50:{1:1,2:2,3:1,4:0,5:0},51:{1:0,2:0,3:0,4:1,5:2},52:{1:1,2:2,3:1,4:0,5:0},53:{1:1,2:2,3:1,4:0,5:0},54:{1:2,2:1,3:0,4:0,5:0},
-      55:{1:0,2:0,3:0,4:1,5:2},56:{1:2,2:1,3:0,4:0,5:0},57:{1:1,2:2,3:1,4:0,5:0},58:{1:1,2:2,3:1,4:0,5:0},59:{1:0,2:0,3:0,4:1,5:2},60:{1:0,2:1,3:2,4:1,5:0},
-      61:{1:1,2:2,3:1,4:0,5:0},62:{1:2,2:1,3:0,4:0,5:0}
-    };
-
     function getEQScaleType(num) {
       if (num <= 20) return 'recognize';
       if ((num >= 23 && num <= 25) || (num >= 28 && num <= 30)) return 'helpful';
@@ -562,30 +573,6 @@
       showSection('view-test');
     }
 
-    function scoreIQ(answers) {
-      let v = 0, m = 0, s = 0;
-      for (let i = 1; i <= 50; i++) if (answers[i] === keyIQ[i].k) { if (keyIQ[i].a === 'V') v++; else if (keyIQ[i].a === 'M') m++; else s++; }
-      const total = v + m + s;
-      const est = Math.round(100 + 15 * (total - 24) / 7);
-      let kategori = 'Rendah';
-      if (total >= 38) kategori = 'Sangat Superior'; else if (total >= 34) kategori = 'Superior'; else if (total >= 29) kategori = 'Di Atas Rata-rata'; else if (total >= 20) kategori = 'Rata-rata'; else if (total >= 15) kategori = 'Di Bawah Rata-rata'; else if (total >= 10) kategori = 'Batas';
-      return { verbal: v, mat: m, spasial: s, total, est, kategori };
-    }
-
-    function scoreEQ(answers) {
-      const selfItems = [43,44,45,46,51,52,53,54];
-      let r1 = 0, r2 = 0, r3 = 0, r4D = 0, r4O = 0;
-      for (let i = 1; i <= 62; i++) {
-        const ans = answers[i];
-        const pts = (ans !== '' && keyEQ[i][ans] !== undefined) ? keyEQ[i][ans] : 0;
-        if (i <= 20) r1 += pts; else if (i <= 32) r2 += pts; else if (i <= 42) r3 += pts; else if (selfItems.includes(i)) r4D += pts; else r4O += pts;
-      }
-      const mengelola = r4D + r4O, total = r1 + r2 + r3 + mengelola, pct = Math.round((total / 124) * 100);
-      let kategori = 'Perlu dikembangkan';
-      if (total >= 106) kategori = 'Sangat kuat'; else if (total >= 87) kategori = 'Kuat'; else if (total >= 69) kategori = 'Cukup'; else if (total >= 50) kategori = 'Mulai berkembang';
-      return { mengenali: r1, menggunakan: r2, memahami: r3, mengelola, diri: r4D, orangLain: r4O, total, pct, kategori };
-    }
-
     async function submitCurrentTest() {
       if (!testActive) return;
       testActive = false;
@@ -600,17 +587,26 @@
       const screenBlob = await stopRecorderToBlob(screenRecorder, screenChunks, screenStream);
       exitFullscreenSafe();
 
-      const store = loadStore();
-      store[currentUser.id] = store[currentUser.id] || { id: currentUser.id, nama: currentUser.nama, iq: null, eq: null };
-      if (type === 'IQ') {
-        store[currentUser.id].iq = { ...scoreIQ(answers), violations: violationCount, timestamp: new Date().toISOString() };
-        currentUser.doneIQ = true;
-      } else {
-        store[currentUser.id].eq = { ...scoreEQ(answers), violations: violationCount, timestamp: new Date().toISOString() };
-        currentUser.doneEQ = true;
+      const action = type === 'IQ' ? 'submitIQ' : 'submitEQ';
+      const statusEl = document.getElementById('submit-status-text');
+      try {
+        const res = await callApi(action, {
+          userId: currentUser.id,
+          userName: currentUser.nama,
+          answers,
+          violations: violationCount
+        });
+        if (res.status === 'success') {
+          if (type === 'IQ') currentUser.doneIQ = true;
+          else currentUser.doneEQ = true;
+          updateMenuBadges();
+          statusEl.innerText = `Hasil ${type} telah tersimpan ke Google Spreadsheet (Result ${type}).`;
+        } else {
+          statusEl.innerText = 'Gagal menyimpan ke spreadsheet: ' + (res.message || '');
+        }
+      } catch (err) {
+        statusEl.innerText = 'Koneksi ke spreadsheet gagal saat submit: ' + (err.message || err);
       }
-      saveStore(store);
-      updateMenuBadges();
 
       const dlBox = document.getElementById('download-links');
       dlBox.innerHTML = '';
@@ -622,8 +618,17 @@
       showSection('view-submitted');
     }
 
-    function loadOrganizerDashboard() {
-      organizerRecords = Object.values(loadStore());
+    async function loadOrganizerDashboard() {
+      const tbody = document.getElementById('organizer-table-body');
+      tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-500">Memuat data dari Google Spreadsheet...</td></tr>';
+      try {
+        const rows = await callApi('getOrganizerData');
+        organizerRecords = Array.isArray(rows) ? rows : [];
+        saveCache('organizerRecords', organizerRecords);
+      } catch {
+        organizerRecords = loadCache('organizerRecords') || [];
+      }
+
       document.getElementById('org-stat-total').innerText = organizerRecords.length;
       const iqVals = organizerRecords.map(r => r.iq && r.iq.est).filter(Boolean);
       const eqVals = organizerRecords.map(r => r.eq && r.eq.total).filter(v => typeof v === 'number');
@@ -635,9 +640,9 @@
     function renderOrganizerTable() {
       const q = (document.getElementById('org-search').value || '').toLowerCase().trim();
       const tbody = document.getElementById('organizer-table-body');
-      const rows = organizerRecords.filter(r => r.id.toLowerCase().includes(q) || (r.nama || '').toLowerCase().includes(q));
+      const rows = organizerRecords.filter(r => String(r.id || '').toLowerCase().includes(q) || String(r.nama || '').toLowerCase().includes(q));
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-500">Belum ada data lokal.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-500">Belum ada data hasil.</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map((r, idx) => `
@@ -654,8 +659,8 @@
     function openDetailModal(idx) {
       const r = organizerRecords[idx];
       document.getElementById('detail-nama').innerText = `${r.nama} (${r.id})`;
-      document.getElementById('detail-iq-info').innerHTML = r.iq ? `<div>Mentah: <strong>${r.iq.total}/50</strong></div><div>Est. IQ: <strong>${r.iq.est}</strong> (${r.iq.kategori})</div><div>Pelanggaran: ${r.iq.violations}</div>` : 'Belum mengerjakan.';
-      document.getElementById('detail-eq-info').innerHTML = r.eq ? `<div>Total: <strong>${r.eq.total}/124</strong> (${r.eq.pct}%)</div><div>Kategori: <strong>${r.eq.kategori}</strong></div><div>Pelanggaran: ${r.eq.violations}</div>` : 'Belum mengerjakan.';
+      document.getElementById('detail-iq-info').innerHTML = r.iq ? `<div>Mentah: <strong>${r.iq.total}/50</strong></div><div>Est. IQ: <strong>${r.iq.est}</strong> (${r.iq.kategori})</div><div>Status: ${r.iq.status || '-'}</div>` : 'Belum mengerjakan.';
+      document.getElementById('detail-eq-info').innerHTML = r.eq ? `<div>Total: <strong>${r.eq.total}/124</strong> (${r.eq.pct}%)</div><div>Kategori: <strong>${r.eq.kategori}</strong></div><div>Status: ${r.eq.status || '-'}</div>` : 'Belum mengerjakan.';
       const ctx = document.getElementById('spiderChart').getContext('2d');
       if (spiderChartInstance) spiderChartInstance.destroy();
       spiderChartInstance = new Chart(ctx, {
@@ -680,17 +685,11 @@
     }
 
     function exportResultsJSON() {
-      const blob = new Blob([JSON.stringify(loadStore(), null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(organizerRecords, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `hasil_cets_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-    }
-
-    function resetLocalResults() {
-      if (!confirm('Hapus semua data hasil di browser ini?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      loadOrganizerDashboard();
     }
   </script>
 </body>
