@@ -450,6 +450,109 @@
       if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
     }
 
+    /* ==================== SVG HELPER SOAL IQ ==================== */
+    function svgShape(shape, fill, x, y, size) {
+      const f = fill === 'black' ? '#0f172a' : (fill === 'gray' ? '#94a3b8' : '#ffffff');
+      const s = '#0f172a';
+      if (shape === 'circle') return `<circle cx="${x}" cy="${y}" r="${size}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+      if (shape === 'square') return `<rect x="${x-size}" y="${y-size}" width="${size*2}" height="${size*2}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+      return `<polygon points="${x},${y-size-2} ${x-size-2},${y+size} ${x+size+2},${y+size}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+    }
+
+    function renderIQMatrix3() {
+      const cells = [
+        [['circle','black',45,35,13]],
+        [['circle','white',30,35,11],['circle','white',60,35,11]],
+        [['circle','gray',22,35,9],['circle','gray',45,35,9],['circle','gray',68,35,9]],
+        [['square','white',45,35,12]],
+        [['square','gray',30,35,10],['square','gray',60,35,10]],
+        [['square','black',22,35,8.5],['square','black',45,35,8.5],['square','black',68,35,8.5]],
+        [['triangle','gray',45,36,12]],
+        [['triangle','black',30,36,10],['triangle','black',60,36,10]],
+        null
+      ];
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 290 225" class="w-full max-w-sm bg-white border rounded-lg p-2">${
+        cells.map((c,i) => {
+          const r = Math.floor(i/3), col = i%3, x0 = 10+col*92, y0 = 10+r*70;
+          if (!c) return `<rect x="${x0}" y="${y0}" width="86" height="64" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x0+43}" y="${y0+40}" text-anchor="middle" font-size="24" font-weight="bold" fill="#2563eb">?</text>`;
+          return `<rect x="${x0}" y="${y0}" width="86" height="64" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>` +
+            c.map(sh => svgShape(sh[0], sh[1], x0+sh[2], y0+sh[3]-3, sh[4])).join('');
+        }).join('')
+      }</svg></div>`;
+    }
+
+    function renderIQArrowSeq9() {
+      const arrows = [
+        {ang:0,fill:'#0f172a'},{ang:45,fill:'#ffffff'},{ang:90,fill:'#0f172a'},{ang:135,fill:'#ffffff'}
+      ];
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 360 76" class="w-full max-w-md bg-white border rounded-lg p-2">${
+        arrows.map((a,i) => {
+          const x = 10+i*66;
+          return `<rect x="${x}" y="8" width="58" height="58" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(${x+29},37) rotate(${a.ang})"><polygon points="0,-19 13,4 5,4 5,19 -5,19 -5,4 -13,4" fill="${a.fill}" stroke="#0f172a" stroke-width="2"/></g>`;
+        }).join('')
+      }<rect x="274" y="8" width="58" height="58" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 2"/><text x="303" y="45" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
+    }
+
+    function renderIQMirror16() {
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 260 110" class="w-full max-w-sm bg-white border rounded-lg p-2"><rect x="10" y="10" width="90" height="90" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><polygon points="26,24 44,24 35,42" fill="#0f172a"/><line x1="25" y1="82" x2="84" y2="26" stroke="#0f172a" stroke-width="2.5"/><circle cx="35" cy="78" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><line x1="130" y1="6" x2="130" y2="104" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/><rect x="160" y="10" width="90" height="90" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 2"/><text x="205" y="64" text-anchor="middle" font-size="26" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
+    }
+
+    function renderIQTable19() {
+      const rows = [
+        ['Sumatra','1.200','1.020','85%'],['Jawa','2.500','2.200','88%'],
+        ['Kalimantan','800','720','90%'],['Sulawesi','600','528','88%'],['Papua','300','255','85%']
+      ];
+      return `<div class="my-3 overflow-x-auto"><table class="w-full text-xs border border-slate-300 bg-white"><thead class="bg-slate-100"><tr><th class="p-2 border">Region</th><th class="p-2 border">Target</th><th class="p-2 border">Aktual</th><th class="p-2 border">Capaian</th></tr></thead><tbody>${
+        rows.map(r=>`<tr><td class="p-2 border font-semibold">${r[0]}</td><td class="p-2 border text-right">${r[1]}</td><td class="p-2 border text-right">${r[2]}</td><td class="p-2 border text-right">${r[3]}</td></tr>`).join('')
+      }</tbody></table></div>`;
+    }
+
+    function renderIQTriangles23() {
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 220 140" class="w-full max-w-xs bg-white border rounded-lg p-2"><polygon points="110,12 20,126 200,126" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><line x1="110" y1="12" x2="110" y2="126" stroke="#0f172a" stroke-width="2"/><line x1="65" y1="69" x2="155" y2="69" stroke="#0f172a" stroke-width="2"/></svg></div>`;
+    }
+
+    function renderIQRotation28() {
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 150 110" class="w-full max-w-[180px] bg-white border rounded-lg p-2"><rect x="15" y="12" width="120" height="86" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/><polygon points="35,28 85,28 35,78" fill="#0f172a"/><circle cx="105" cy="72" r="14" fill="#2563eb"/></svg></div>`;
+    }
+
+    function renderIQPaper34() {
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 320 90" class="w-full max-w-md bg-white border rounded-lg p-2"><rect x="12" y="12" width="66" height="66" fill="#fff" stroke="#0f172a" stroke-width="2"/><path d="M45,22 L45,68 M36,59 L45,68 L54,59" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="102" y="12" width="66" height="66" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><path d="M158,45 L114,45 M123,36 L114,45 L123,54" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="192" y="12" width="33" height="66" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/><circle cx="215" cy="66" r="4.5" fill="#ef4444"/><rect x="248" y="12" width="60" height="66" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 2"/><text x="278" y="53" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">?</text></svg></div>`;
+    }
+
+    function renderIQGears38() {
+      const gear = (cx,cy,r,lbl,col) => `<g transform="translate(${cx},${cy})"><circle r="${r}" fill="${col}" stroke="#0f172a" stroke-width="2"/><circle r="${r*0.32}" fill="#fff" stroke="#0f172a" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${lbl}</text></g>`;
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 330 95" class="w-full max-w-md bg-white border rounded-lg p-2">${gear(45,48,26,'A','#dbeafe')}${gear(117,48,26,'B','#e2e8f0')}${gear(189,48,26,'C','#e2e8f0')}${gear(261,48,26,'D','#fef3c7')}<path d="M35,14 A14,14 0 0,1 56,14" fill="none" stroke="#2563eb" stroke-width="2.5"/><polygon points="56,14 50,10 52,18" fill="#2563eb"/></svg></div>`;
+    }
+
+    function renderIQMirror43() {
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 360 80" class="w-full max-w-md bg-white border rounded-lg p-2">${
+        ['A','B','C','D','E'].map((lbl,i)=>{
+          const x = 12+i*68, mirror = i===2;
+          return `<rect x="${x}" y="8" width="60" height="62" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><g transform="translate(${x+30},36) scale(${mirror?-1:1},1)"><path d="M-14,12 L0,-16 L14,12 L4,12 L4,20 L-4,20 L-4,12 Z" fill="#0f172a"/></g><text x="${x+10}" y="22" font-size="10" font-weight="bold" fill="#475569">${lbl}</text>`;
+        }).join('')
+      }</svg></div>`;
+    }
+
+    function renderIQCubeNet47() {
+      const box = (x,y,t) => `<rect x="${x}" y="${y}" width="26" height="26" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.5"/><text x="${x+13}" y="${y+17}" text-anchor="middle" font-size="11" font-weight="bold">${t}</text>`;
+      return `<div class="my-3 flex justify-center"><svg viewBox="0 0 180 105" class="w-full max-w-[220px] bg-white border rounded-lg p-2">${box(48,10,'1')}${box(22,36,'2')}${box(48,36,'3')}${box(74,36,'4')}${box(100,36,'5')}${box(48,62,'6')}</svg></div>`;
+    }
+
+    const iqItemVisuals = {
+      3: renderIQMatrix3(),
+      9: renderIQArrowSeq9(),
+      16: renderIQMirror16(),
+      19: renderIQTable19(),
+      20: renderIQTable19(),
+      23: renderIQTriangles23(),
+      28: renderIQRotation28(),
+      34: renderIQPaper34(),
+      38: renderIQGears38(),
+      43: renderIQMirror43(),
+      47: renderIQCubeNet47()
+    };
+
+    /* ==================== EQ VISUALS (SVG + KARTU) ==================== */
     const eqSectionBanners = {
       1: { part: 'BAGIAN 1 • MENGENALI EMOSI', note: 'Pada soal wajah dan gambar, beri nilai 1–5 untuk SETIAP emosi yang disebutkan. Pada soal lain, pilih satu jawaban yang paling tepat. Perhatikan detail kecil: banyak orang menyembunyikan perasaannya.' },
       21: { part: 'BAGIAN 2 • MENGGUNAKAN EMOSI', note: 'Bagian ini menanyakan emosi yang sesuai dengan sensasi tubuh dan grafik perasaan, seberapa membantu suatu suasana hati untuk sebuah tugas, dan apa yang sebaiknya dilakukan setelah suasana hati berubah.' },
@@ -457,20 +560,33 @@
       43: { part: 'BAGIAN 4 • MENGELOLA EMOSI', note: 'Beri nilai 1–5 untuk SETIAP tindakan sesuai efektivitasnya mencapai tujuan.' }
     };
 
-    function renderFacePair(leftLabel, rightLabel, accent) {
+    function svgFace(mode, accent) {
+      const mouth = mode === 'neutral' ? 'M38,66 L62,66'
+        : mode === 'sad' ? 'M38,71 Q50,60 62,71'
+        : mode === 'surprised' ? 'OPEN'
+        : 'M37,65 Q50,74 63,65';
+      const brow = mode === 'angry' ? '<line x1="33" y1="36" x2="45" y2="42" stroke="#0f172a" stroke-width="2.5"/><line x1="67" y1="36" x2="55" y2="42" stroke="#0f172a" stroke-width="2.5"/>'
+        : '<line x1="34" y1="38" x2="45" y2="38" stroke="#0f172a" stroke-width="2"/><line x1="55" y1="38" x2="66" y2="38" stroke="#0f172a" stroke-width="2"/>';
+      const mouthSvg = mouth === 'OPEN'
+        ? '<ellipse cx="50" cy="68" rx="6" ry="8" fill="#7f1d1d" stroke="#0f172a" stroke-width="2"/>'
+        : `<path d="${mouth}" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>`;
+      return `<svg viewBox="0 0 100 105" class="w-24 h-24 mx-auto"><rect x="16" y="80" width="68" height="22" rx="10" fill="${accent}" stroke="#0f172a" stroke-width="2"/><ellipse cx="50" cy="50" rx="28" ry="33" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>${brow}<circle cx="40" cy="47" r="3.5" fill="#0f172a"/><circle cx="60" cy="47" r="3.5" fill="#0f172a"/>${mouthSvg}</svg>`;
+    }
+
+    function renderFacePair(leftLabel, rightLabel, mode) {
       return `<div class="grid grid-cols-2 gap-4 my-2">
-        <div class="border-2 border-slate-700 bg-slate-100 rounded-lg p-4 text-center"><div class="text-xs font-bold text-slate-700 mb-2">${leftLabel}</div><div class="h-24 flex items-center justify-center text-slate-500 text-xs">[Visual Wajah Netral]</div></div>
-        <div class="border-2 border-${accent}-400 bg-${accent}-50 rounded-lg p-4 text-center"><div class="text-xs font-bold text-${accent}-700 mb-2">${rightLabel}</div><div class="h-24 flex items-center justify-center text-${accent}-700 text-xs">[Visual Wajah Dinilai]</div></div>
+        <div class="border-2 border-slate-700 bg-slate-50 rounded-lg p-3 text-center"><div class="text-xs font-bold text-slate-700 mb-1">${leftLabel}</div>${svgFace('neutral','#cbd5e1')}</div>
+        <div class="border-2 border-amber-400 bg-amber-50/60 rounded-lg p-3 text-center"><div class="text-xs font-bold text-amber-800 mb-1">${rightLabel}</div>${svgFace(mode,'#fde047')}</div>
       </div>`;
     }
 
     function renderFilmstrip(frames) {
-      return `<div class="bg-slate-900 text-white rounded-lg p-3 my-2"><div class="grid grid-cols-3 gap-2">${frames.map((f,i)=>`<div class="bg-slate-100 text-slate-800 rounded p-2 text-center"><div class="text-[10px] font-bold text-slate-500 mb-1">0:0${i+1}</div><div class="text-xs font-semibold py-4">${f}</div></div>`).join('')}</div></div>`;
+      return `<div class="bg-slate-900 text-white rounded-lg p-3 my-2"><div class="grid grid-cols-3 gap-2">${frames.map((f,i)=>`<div class="bg-slate-100 text-slate-800 rounded p-2 text-center"><div class="text-[10px] font-bold text-slate-500 mb-1">0:0${i+1}</div>${svgFace(f.mode,'#e2e8f0')}<div class="text-[11px] font-semibold mt-1">${f.text}</div></div>`).join('')}</div></div>`;
     }
 
     function renderBodyMap(points) {
       return `<div class="bg-slate-50 border rounded-lg p-3 my-2 flex flex-col sm:flex-row items-center gap-4">
-        <div class="w-24 h-36 rounded-lg bg-slate-200 border border-slate-400 flex items-center justify-center text-xs font-bold text-slate-700">Body Map</div>
+        <svg viewBox="0 0 100 140" class="w-24 h-32 shrink-0"><circle cx="50" cy="24" r="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><rect x="30" y="40" width="40" height="52" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><rect x="33" y="94" width="14" height="38" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><rect x="53" y="94" width="14" height="38" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><circle cx="50" cy="24" r="6" fill="#ef4444" opacity="0.8"/><circle cx="50" cy="62" r="9" fill="#f59e0b" opacity="0.85"/></svg>
         <ul class="text-xs space-y-1.5 text-slate-700">${points.map(p=>`<li>• <strong>${p.area}:</strong> ${p.desc}</li>`).join('')}</ul>
       </div>`;
     }
@@ -496,61 +612,37 @@
         <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
           <div>
             <span class="inline-block bg-[#0b3b66] text-white text-[10px] font-bold px-2 py-0.5 mb-2">Rapat tim</span>
-            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">
-              "Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"
-            </div>
+            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">"Cara lama saja sudah jalan. Ngapain repot pakai aplikasi!"</div>
             <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[9px] border-t-slate-800 mx-auto"></div>
           </div>
-          <div class="pt-3 flex items-end justify-center">
-            <div class="w-20 h-16 bg-amber-100 border-2 border-slate-700 rounded-t-xl flex flex-col items-center justify-center text-[10px] font-bold text-slate-800">
-              <span>Pak Yanto</span>
-              <span class="text-[9px] font-normal text-slate-600">ASS Senior</span>
-            </div>
-          </div>
+          <div class="pt-2 text-center">${svgFace('angry','#cbd5e1')}<div class="text-[10px] font-bold text-slate-700">Pak Yanto (ASS)</div></div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">1</span>
         </div>
-
         <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
-          <div class="pt-5">
-            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">
-              "Iya juga sih... ribet."
-            </div>
+          <div class="pt-4">
+            <div class="bg-white border-2 border-slate-800 rounded p-2.5 text-xs text-center leading-snug">"Iya juga sih... ribet."</div>
             <div class="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[9px] border-t-slate-800 mx-auto"></div>
           </div>
-          <div class="pt-3 flex items-end justify-center gap-3">
-            <div class="w-16 h-16 bg-sky-100 border-2 border-slate-700 rounded-t-xl flex items-center justify-center text-[10px] font-bold text-slate-800">SE 1</div>
-            <div class="w-16 h-16 bg-rose-100 border-2 border-slate-700 rounded-t-xl flex items-center justify-center text-[10px] font-bold text-slate-800">SE 2</div>
-          </div>
+          <div class="pt-2 flex justify-center gap-2">${svgFace('sad','#bae6fd')}${svgFace('sad','#fecdd3')}</div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">2</span>
         </div>
-
         <div class="border-2 border-slate-800 bg-[#edf2f7] p-3 relative flex flex-col justify-between min-h-[220px]">
           <div>
-            <div class="bg-white border-2 border-slate-800 rounded-2xl p-2.5 text-xs text-center leading-snug">
-              "Bagaimana agar Pak Yanto mau mencoba?"
-            </div>
-            <div class="flex flex-col items-center gap-0.5 py-1">
-              <span class="w-2 h-2 rounded-full bg-white border border-slate-800"></span>
-              <span class="w-1.5 h-1.5 rounded-full bg-white border border-slate-800"></span>
-            </div>
+            <div class="bg-white border-2 border-slate-800 rounded-2xl p-2.5 text-xs text-center leading-snug">"Bagaimana agar Pak Yanto mau mencoba?"</div>
+            <div class="flex flex-col items-center gap-0.5 py-1"><span class="w-2 h-2 rounded-full bg-white border border-slate-800"></span><span class="w-1.5 h-1.5 rounded-full bg-white border border-slate-800"></span></div>
           </div>
-          <div class="pt-1 flex items-end justify-center">
-            <div class="w-20 h-16 bg-blue-100 border-2 border-slate-700 rounded-t-xl flex flex-col items-center justify-center text-[10px] font-bold text-slate-800">
-              <span>Anda</span>
-              <span class="text-[9px] font-normal text-slate-600">Panel 3</span>
-            </div>
-          </div>
+          <div class="pt-1 text-center">${svgFace('neutral','#bfdbfe')}<div class="text-[10px] font-bold text-slate-700">Anda</div></div>
           <span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">3</span>
         </div>
       </div>`;
     }
 
     const eqGroupHeaders = {
-      1: { badge: '1–3', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'amber'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      1: { badge: '1–3', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'smile'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
       4: { badge: '4–6', visual: renderWhatsAppCard('Toko / Penawaran', 'Wah, bagus ya, Mas... Nanti saya pikir-pikir dulu deh.', 'Seorang SE menawarkan produk baru.'), text: 'Seberapa kuat setiap perasaan berikut pada pemilik toko?' },
-      8: { badge: '8–10', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'amber'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      8: { badge: '8–10', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'angry'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
       12: { badge: '12–14', visual: renderWhatsAppCard('TARGET +30%', 'Siap, Pak. Nanti kami usahakan.', 'Direktur menaikkan target region.'), text: 'Seberapa kuat setiap perasaan berikut pada ASM di sebelah kanan?' },
-      16: { badge: '16–18', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'amber'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
+      16: { badge: '16–18', visual: renderFacePair('Wajah netral', 'Wajah yang dinilai', 'sad'), text: 'Bandingkan dengan wajah netralnya. Seberapa kuat setiap emosi berikut tampak pada wajah yang dinilai?' },
       23: { badge: '23–25', task: 'Menyusun argumen negosiasi kenaikan harga dengan distributor besar yang terkenal sulit', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
       28: { badge: '28–30', task: 'Memimpin sesi curah gagasan untuk nama program loyalitas toko yang baru', text: 'Seberapa membantu setiap suasana hati berikut untuk mengerjakan tugas ini?' },
       43: { badge: '43–46', text: 'Malam ini Anda baru tahu distributor terbesar di area Anda pindah ke kompetitor. Besok pagi ada rapat evaluasi dengan RSM. Tujuan: tidur cukup dan hadir di rapat dengan kepala dingin serta rencana.' },
@@ -558,9 +650,9 @@
     };
 
     const eqItemVisuals = {
-      7: renderFilmstrip(['Senyum lebar', 'Senyum pudar', 'Datar / kecewa']),
+      7: renderFilmstrip([{mode:'smile',text:'Senyum lebar'},{mode:'neutral',text:'Senyum pudar'},{mode:'sad',text:'Datar / kecewa'}]),
       11: renderWhatsAppCard('DISTRIBUTOR • WHATSAPP', 'Iya, Pak, programnya bagus sekali. Cuma memang gudang kami sekarang lagi penuh ya, Pak. Nanti kalau sudah longgar saya kabari.'),
-      15: renderFilmstrip(['Netral', 'Terkejut (mulut terbuka)', 'Kesal / mengerutkan dahi']),
+      15: renderFilmstrip([{mode:'neutral',text:'Netral'},{mode:'surprised',text:'Terkejut'},{mode:'angry',text:'Kesal / mengerutkan dahi'}]),
       19: renderWhatsAppCard('SE • WHATSAPP KE ASM', 'Gpp, Pak, saya bisa kok pegang area tambahan itu. Toh selama ini juga sudah biasa lembur.'),
       20: renderWhatsAppCard('REKAN RSM • GRUP WHATSAPP', 'Wah, selamat ya, Bro. Memang rezeki orang beda-beda.'),
       21: renderBodyMap([{area:'Kepala',desc:'Sulit fokus, ingin menyendiri'},{area:'Dada',desc:'Dada terasa berat'},{area:'Kaki',desc:'Kaki terasa berat dan lamban'}]),
@@ -645,54 +737,54 @@
     const iqQuestions = [
       { q: 'Pilih kata yang paling SAMA artinya dengan kata PRAGMATIS.', opts: { A:'praktis', B:'teoretis', C:'idealis', D:'sistematis', E:'dramatis' } },
       { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 2 | 3 | 5 | 9 | 17 | ? ]', opts: { A:'25', B:'31', C:'33', D:'34', E:'35' } },
-      { q: 'Gambar apa yang seharusnya mengisi kotak bertanda tanya? (Baris 1: 1 lingkaran hitam, 2 lingkaran putih, 3 lingkaran abu-abu; Baris 2: 1 persegi putih, 2 persegi abu-abu, 3 persegi hitam; Baris 3: 1 segitiga abu-abu, 2 segitiga hitam, ?)', opts: { A:'3 segitiga hitam', B:'3 segitiga abu-abu', C:'2 segitiga putih', D:'3 persegi putih', E:'3 segitiga putih' } },
+      { q: 'Gambar apa yang seharusnya mengisi kotak bertanda tanya?', opts: { A:'3 segitiga hitam', B:'3 segitiga abu-abu', C:'2 segitiga putih', D:'3 persegi putih', E:'3 segitiga putih' } },
       { q: 'Harga sebuah produk dinaikkan 20%, lalu beberapa bulan kemudian diturunkan 20%. Dibandingkan harga awal, harga akhirnya...', opts: { A:'Sama dengan harga awal', B:'Turun 2%', C:'Turun 4%', D:'Naik 2%', E:'Naik 4%' } },
       { q: 'Lengkapi analogi berikut. KOMPAS : ARAH = TERMOMETER : ...', opts: { A:'panas', B:'cuaca', C:'demam', D:'air raksa', E:'suhu' } },
-      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Tidak ada produk impor yang dijual di Toko X. Semua produk merek K adalah produk impor. Kesimpulan: Tidak ada produk merek K yang dijual di Toko X.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Anggap kedua pernyataan berikut benar. — Tidak ada produk impor yang dijual di Toko X. Semua produk merek K adalah produk impor. Kesimpulan: Tidak ada produk merek K yang dijual di Toko X.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
       { q: 'Rata-rata nilai 6 orang adalah 75. Jika nilai satu orang dikeluarkan, rata-rata 5 orang lainnya menjadi 78. Berapa nilai orang yang dikeluarkan?', opts: { A:'55', B:'60', C:'62', D:'65', E:'70' } },
       { q: 'Manakah yang TIDAK termasuk dalam kelompok?', opts: { A:'distributor', B:'konsumen', C:'agen', D:'pengecer', E:'grosir' } },
-      { q: 'Gambar apa yang seharusnya menggantikan tanda tanya? (Pola panah berputar 45° searah jarum jam: ↑, ↗, →, ↘, ?)', opts: { A:'↓ (solid)', B:'↓ (outline)', C:'↙ (solid)', D:'← (outline)', E:'→ (solid)' } },
+      { q: 'Gambar apa yang seharusnya menggantikan tanda tanya?', opts: { A:'↓ (solid)', B:'↓ (outline)', C:'↙ (solid)', D:'← (outline)', E:'→ (solid)' } },
       { q: 'Perbandingan penjualan Tim A dan Tim B adalah 3 : 5. Jika total penjualan kedua tim 640 karton, berapa selisih penjualan kedua tim?', opts: { A:'120', B:'160', C:'200', D:'240', E:'320' } },
       { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata EKSPANSI.', opts: { A:'perluasan', B:'investasi', C:'distribusi', D:'pertumbuhan', E:'kontraksi' } },
       { q: 'Berapa pasang data di bawah ini yang PERSIS SAMA? (INV-20481·Rp1.245.000; INV-30917·Rp875.500 vs INV-30971·Rp875.500; INV-11206·Rp2.310.000 vs INV-11206·Rp2.301.000; INV-48853·Rp640.250; INV-57702·Rp3.008.000 vs INV-57702·Rp3.080.000; INV-66419·Rp912.700)', opts: { A:'2', B:'3', C:'4', D:'5', E:'6' } },
       { q: 'Huruf apa yang seharusnya menggantikan tanda tanya? [ B | E | I | N | ? ]', opts: { A:'R', B:'S', C:'T', D:'U', E:'V' } },
       { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Meskipun proposalnya terlihat __________, para direktur tetap __________ karena biaya pelaksanaannya terlalu besar.', opts: { A:'menarik ... menolaknya', B:'buruk ... menyetujuinya', C:'mahal ... menerimanya', D:'sederhana ... memujinya', E:'rumit ... menolaknya' } },
-      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Jika target tercapai, tim mendapat bonus. Tim tidak mendapat bonus. Kesimpulan: Target tidak tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
-      { q: 'Gambar di kiri dicerminkan pada garis putus-putus. Bagaimana bayangannya terlihat? (Kiri: segitiga atas kiri, garis diagonal kanan atas-kiri bawah, lingkaran bawah kiri)', opts: { A:'A (segitiga atas kiri, diagonal, lingkaran bawah kiri)', B:'B (lingkaran atas kiri, segitiga bawah kiri, diagonal kanan)', C:'C (diagonal kiri bawah-kanan atas, lingkaran atas kanan, segitiga bawah kanan)', D:'D (lingkaran atas kiri, panah kanan atas, diagonal)', E:'E (diagonal kiri atas-kanan bawah, segitiga atas kanan, lingkaran bawah kanan)' } },
-      { q: 'Sebuah mobil boks menempuh 150 km dalam 2,5 jam. Dengan kecepatan yang sama, berapa menit yang dibutuhkan untuk menempuh 84 km?', opts: { A:'70 menit', B:'75 menit', C:'80 menit', D:'84 menit', E:'90 menit' } },
-      { q: 'Lengkapi analogi berikut. PENULIS : NASKAH = ARSITEK : ...', opts: { A:'gedung', B:'tukang', C:'semen', D:'rancangan', E:'kota' } },
-      { q: 'Region mana yang persentase pencapaian targetnya paling tinggi? (Sumatra 1.020/1.200; Jawa 2.200/2.500; Kalimantan 720/800; Sulawesi 528/600; Papua 255/300)', opts: { A:'Jawa', B:'Sulawesi', C:'Sumatra', D:'Papua', E:'Kalimantan' } },
-      { q: 'Gunakan tabel pada soal 19. Berapa selisih antara total target dan total aktual kelima region?', opts: { A:'577', B:'597', C:'657', D:'677', E:'687' } },
+      { q: 'Jika target tercapai, tim mendapat bonus. Tim tidak mendapat bonus. Kesimpulan: Target tidak tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Gambar di kiri dicerminkan pada garis putus-putus. Bagaimana bayangannya terlihat?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Sebuah mobil boks menempuh 150 km dalam 2,5 jam. Berapa menit yang dibutuhkan untuk menempuh 84 km?', opts: { A:'70 menit', B:'75 menit', C:'80 menit', D:'84 menit', E:'90 menit' } },
+      { q: 'PENULIS : NASKAH = ARSITEK : ...', opts: { A:'gedung', B:'tukang', C:'semen', D:'rancangan', E:'kota' } },
+      { q: 'Region mana yang persentase pencapaian targetnya paling tinggi?', opts: { A:'Jawa', B:'Sulawesi', C:'Sumatra', D:'Papua', E:'Kalimantan' } },
+      { q: 'Berapa selisih antara total target dan total aktual kelima region?', opts: { A:'577', B:'597', C:'657', D:'677', E:'687' } },
       { q: 'Pilih kata yang paling SAMA artinya dengan kata AMBIGU.', opts: { A:'tegas', B:'ragu-ragu', C:'rumit', D:'tersirat', E:'bermakna ganda' } },
       { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 4 | 9 | 19 | 39 | ? ]', opts: { A:'59', B:'69', C:'78', D:'79', E:'80' } },
-      { q: 'Berapa banyak segitiga yang terdapat pada gambar berikut? (Segitiga besar dengan garis tinggi ke alas dan garis horizontal di tengah)', opts: { A:'4', B:'5', C:'6', D:'7', E:'8' } },
-      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Jika target tercapai, tim mendapat bonus. Tim mendapat bonus. Kesimpulan: Target tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
-      { q: 'Lengkapi analogi berikut. AIR : HAUS = MAKANAN : ...', opts: { A:'lapar', B:'kenyang', C:'nasi', D:'piring', E:'gizi' } },
-      { q: 'Sebuah produk dibeli seharga Rp40.000. Penjual ingin keuntungannya 25% dari harga jual. Berapa harga jualnya?', opts: { A:'Rp48.000', B:'Rp50.000', C:'Rp52.500', D:'Rp53.333', E:'Rp60.000' } },
+      { q: 'Berapa banyak segitiga yang terdapat pada gambar berikut?', opts: { A:'4', B:'5', C:'6', D:'7', E:'8' } },
+      { q: 'Jika target tercapai, tim mendapat bonus. Tim mendapat bonus. Kesimpulan: Target tercapai.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'AIR : HAUS = MAKANAN : ...', opts: { A:'lapar', B:'kenyang', C:'nasi', D:'piring', E:'gizi' } },
+      { q: 'Sebuah produk dibeli seharga Rp40.000. Keuntungan 25% dari harga jual. Berapa harga jualnya?', opts: { A:'Rp48.000', B:'Rp50.000', C:'Rp52.500', D:'Rp53.333', E:'Rp60.000' } },
       { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 5 | 10 | 8 | 16 | 14 | 28 | ? ]', opts: { A:'24', B:'26', C:'30', D:'32', E:'56' } },
-      { q: 'Gambar mana yang merupakan rotasi dari gambar di kiri (bukan cerminannya)?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Gambar mana yang merupakan rotasi dari gambar di kiri?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
       { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata SPORADIS.', opts: { A:'jarang', B:'acak', C:'rutin', D:'tersebar', E:'singkat' } },
-      { q: 'SE A dapat mengunjungi 60 toko dalam 5 hari, sedangkan SE B dapat mengunjungi 60 toko dalam 3 hari. Jika bekerja bersama, berapa hari yang dibutuhkan untuk mengunjungi 160 toko?', opts: { A:'3', B:'4', C:'4,5', D:'5', E:'6' } },
-      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Semua manajer area pernah menjadi supervisor. Sebagian supervisor pernah menjadi juara penjualan. Kesimpulan: Sebagian manajer area pernah menjadi juara penjualan.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
-      { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Data penjualan kuartal ini __________ dengan laporan sebelumnya, sehingga tim audit diminta memeriksa ulang angka tersebut.', opts: { A:'sejalan', B:'konsisten', C:'identik', D:'setara', E:'bertentangan' } },
-      { q: 'Pada minggu pertama, 3/8 target sudah tercapai. Pada minggu kedua, tercapai lagi 1/3 dari sisa target. Berapa bagian target yang belum tercapai?', opts: { A:'5/24', B:'1/3', C:'5/12', D:'1/2', E:'7/12' } },
-      { q: 'Selembar kertas persegi dilipat dua kali, lalu dilubangi satu kali menembus semua lapisan (lubang dekat sudut kanan bawah). Bagaimana kertas terlihat setelah dibuka?', opts: { A:'A (4 sudut)', B:'B (4 di tengah)', C:'C (2 bawah)', D:'D (kanan atas & kanan bawah)', E:'E (6 lubang)' } },
-      { q: 'Lima ASM (P, Q, R, S dan T) duduk berjajar menghadap ke depan. Q duduk tepat di tengah. P duduk tepat di sebelah kanan Q. T duduk paling ujung kiri. S tidak duduk bersebelahan dengan T. Siapa yang duduk di antara T dan Q?', opts: { A:'P', B:'R', C:'S', D:'T', E:'Tidak dapat ditentukan' } },
+      { q: 'SE A 60 toko/5 hari, SE B 60 toko/3 hari. Berapa hari untuk 160 toko bersama?', opts: { A:'3', B:'4', C:'4,5', D:'5', E:'6' } },
+      { q: 'Kesimpulan: Sebagian manajer area pernah menjadi juara penjualan.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Data penjualan kuartal ini __________ dengan laporan sebelumnya.', opts: { A:'sejalan', B:'konsisten', C:'identik', D:'setara', E:'bertentangan' } },
+      { q: 'Berapa bagian target yang belum tercapai?', opts: { A:'5/24', B:'1/3', C:'5/12', D:'1/2', E:'7/12' } },
+      { q: 'Bagaimana kertas terlihat setelah dibuka?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Siapa yang duduk di antara T dan Q?', opts: { A:'P', B:'R', C:'S', D:'T', E:'Tidak dapat ditentukan' } },
       { q: 'Pilih kata yang paling BERLAWANAN artinya dengan kata KONKRET.', opts: { A:'abstrak', B:'nyata', C:'padat', D:'jelas', E:'rumit' } },
-      { q: 'Penjualan sebuah region tumbuh 10% per tahun. Jika tahun ini 1.000 karton, berapa penjualannya dua tahun lagi?', opts: { A:'1.200', B:'1.210', C:'1.220', D:'1.250', E:'1.331' } },
-      { q: 'Roda gigi A berputar searah jarum jam dan menggerakkan B, B menggerakkan C, dan C menggerakkan D. Ke arah mana roda gigi D berputar?', opts: { A:'Searah jarum jam', B:'Berlawanan arah jarum jam', C:'Tidak bergerak', D:'Bergantian arah', E:'Tidak dapat ditentukan' } },
-      { q: 'Lengkapi analogi berikut. MALAS : GAGAL = TEKUN : ...', opts: { A:'rajin', B:'belajar', C:'pintar', D:'lelah', E:'berhasil' } },
+      { q: 'Penjualan tumbuh 10%/tahun dari 1.000 karton. Dua tahun lagi?', opts: { A:'1.200', B:'1.210', C:'1.220', D:'1.250', E:'1.331' } },
+      { q: 'Ke arah mana roda gigi D berputar?', opts: { A:'Searah jarum jam', B:'Berlawanan arah jarum jam', C:'Tidak bergerak', D:'Bergantian arah', E:'Tidak dapat ditentukan' } },
+      { q: 'MALAS : GAGAL = TEKUN : ...', opts: { A:'rajin', B:'belajar', C:'pintar', D:'lelah', E:'berhasil' } },
       { q: 'Angka berapa yang seharusnya menggantikan tanda tanya? [ 3 | 4 | 8 | 17 | 33 | ? ]', opts: { A:'49', B:'50', C:'56', D:'58', E:'66' } },
-      { q: 'Dari 5 kandidat (3 ASM dan 2 SPV) akan dipilih 2 orang secara acak. Berapa peluang keduanya adalah ASM?', opts: { A:'1/5', B:'3/10', C:'9/25', D:'2/5', E:'3/5' } },
+      { q: 'Peluang keduanya adalah ASM?', opts: { A:'1/5', B:'3/10', C:'9/25', D:'2/5', E:'3/5' } },
       { q: 'Pilih kata yang paling SAMA artinya dengan kata EFISIEN.', opts: { A:'cepat', B:'murah', C:'efektif', D:'berdaya guna', E:'produktif' } },
-      { q: 'Empat gambar berikut sama, hanya diputar. Satu gambar berbeda karena merupakan cerminan. Gambar mana yang berbeda?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
-      { q: 'Anggap kedua pernyataan berikut benar. Apakah kesimpulannya Benar, Salah atau Tidak pasti? — Penjualan Region A lebih tinggi daripada Region B. Penjualan Region C lebih rendah daripada Region D. Penjualan Region B lebih tinggi daripada Region D. Kesimpulan: Penjualan Region A lebih tinggi daripada Region C.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
-      { q: 'Skor bonus dihitung 60% dari pencapaian volume dan 40% dari pencapaian distribusi. Andi mencapai 90% volume dan 120% distribusi. Berapa skor bonus Andi?', opts: { A:'98%', B:'100%', C:'102%', D:'105%', E:'108%' } },
+      { q: 'Gambar mana yang berbeda (cerminan)?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
+      { q: 'Kesimpulan: Penjualan Region A lebih tinggi daripada Region C.', opts: { A:'Benar', B:'Salah', C:'Tidak pasti' } },
+      { q: 'Berapa skor bonus Andi?', opts: { A:'98%', B:'100%', C:'102%', D:'105%', E:'108%' } },
       { q: 'Manakah yang TIDAK termasuk dalam kelompok?', opts: { A:'tetap', B:'konstan', C:'stabil', D:'ajek', E:'fluktuatif' } },
       { q: 'Jaring-jaring mana yang dapat dilipat menjadi sebuah kubus?', opts: { A:'A', B:'B', C:'C', D:'D', E:'E' } },
-      { q: 'Sebuah tim terdiri dari 6 orang. Berapa banyak cara memilih 1 ketua dan 1 wakil ketua (orang yang berbeda)?', opts: { A:'12', B:'15', C:'30', D:'36', E:'60' } },
-      { q: 'Pilih kata yang paling tepat untuk melengkapi kalimat. Pernyataannya sangat __________: ia tidak pernah mengatakan setuju, tetapi juga tidak pernah menolak.', opts: { A:'tegas', B:'diplomatis', C:'kasar', D:'jujur', E:'emosional' } },
-      { q: 'Harga 2 karton tisu dan 3 karton masker adalah Rp390.000. Harga 3 karton tisu dan 2 karton masker adalah Rp360.000. Berapa harga 1 karton masker?', opts: { A:'Rp60.000', B:'Rp75.000', C:'Rp80.000', D:'Rp90.000', E:'Rp96.000' } }
+      { q: 'Berapa banyak cara memilih 1 ketua dan 1 wakil ketua?', opts: { A:'12', B:'15', C:'30', D:'36', E:'60' } },
+      { q: 'Pernyataan tidak setuju dan tidak menolak paling tepat disebut...', opts: { A:'tegas', B:'diplomatis', C:'kasar', D:'jujur', E:'emosional' } },
+      { q: 'Berapa harga 1 karton masker?', opts: { A:'Rp60.000', B:'Rp75.000', C:'Rp80.000', D:'Rp90.000', E:'Rp96.000' } }
     ];
 
     function getEQScaleType(num) {
@@ -716,7 +808,7 @@
         iqQuestions.forEach((item, idx) => {
           const num = idx + 1;
           const opts = Object.entries(item.opts).map(([k,v]) => `<label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-blue-50"><input type="radio" name="ans_${num}" value="${k}"><span class="font-bold">${k}.</span><span>${v}</span></label>`).join('');
-          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-blue-600 mb-2">Soal ${num} / 50</div><p class="font-medium mb-3">${item.q}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${opts}</div></div>`;
+          container.innerHTML += `<div class="bg-white p-6 rounded-xl shadow-sm border"><div class="text-sm font-bold text-blue-600 mb-2">Soal ${num} / 50</div><p class="font-medium mb-2">${item.q}</p>${iqItemVisuals[num] || ''}<div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">${opts}</div></div>`;
         });
       } else {
         for (let num = 1; num <= 62; num++) {
