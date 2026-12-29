@@ -169,7 +169,7 @@
       <ul class="text-sm text-gray-700 list-disc pl-5 space-y-2 mb-5 bg-amber-50 border border-amber-200 p-4 rounded-lg">
         <li>Sistem meminta izin <strong>Kamera (wajah)</strong> dan <strong>Bagikan Layar</strong>.</li>
         <li>Layar masuk ke mode <strong>Layar Penuh (Fullscreen)</strong>.</li>
-        <li>Keluar dari tab/jendela sebanyak <strong>3 kali</strong> akan otomatis mensubmit tes.</li>
+        <li>Keluar dari tab/jendela sebanyak <strong>2 kali</strong> akan otomatis mensubmit tes.</li>
       </ul>
       <label class="flex items-start gap-3 mb-5 cursor-pointer">
         <input type="checkbox" id="chk-consent" class="w-4 h-4 mt-1 text-blue-600">
@@ -188,7 +188,7 @@
     <div class="max-w-md space-y-4">
       <div class="text-5xl">⚠️</div>
       <h2 class="text-2xl font-bold">Peringatan! Anda Keluar dari Halaman Tes</h2>
-      <div class="bg-red-800 px-4 py-2 rounded-lg font-bold text-lg">Pelanggaran: <span id="violation-count">0</span> / 3</div>
+      <div class="bg-red-800 px-4 py-2 rounded-lg font-bold text-lg">Pelanggaran: <span id="violation-count">0</span> / 2</div>
       <button onclick="resumeFromViolation()" class="bg-white text-red-800 px-6 py-2.5 rounded-lg font-bold hover:bg-red-50 transition">Kembali ke Tes &amp; Layar Penuh</button>
     </div>
   </div>
@@ -203,7 +203,7 @@
         </span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="text-xs font-semibold text-gray-500">Pelanggaran: <strong id="header-violation" class="text-red-600">0/3</strong></span>
+        <span class="text-xs font-semibold text-gray-500">Pelanggaran: <strong id="header-violation" class="text-red-600">0/2</strong></span>
         <div class="bg-red-50 text-red-600 px-4 py-1.5 rounded-lg font-mono font-bold text-lg" id="test-timer">00:00</div>
       </div>
     </div>
@@ -307,7 +307,7 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbyWfVxSgLaDvVW-Llz2z9GYYn14pT1025OKYLokKg0tucH5TBE3j0IK6CPYf0F1pwnyCA/exec';
     const CACHE_KEY = 'cets_cache_v1';
 
-    const MAX_VIOLATIONS = 3;
+    const MAX_VIOLATIONS = 2;
     let currentUser = null, currentTestType = null, pendingTestType = null;
     let timerInterval = null, spiderChartInstance = null, organizerRecords = [];
     let camStream = null, camRecorder = null, camChunks = [];
@@ -834,17 +834,11 @@
           extra = ''
         } = opts || {};
         return `<svg viewBox="0 0 140 160" class="w-32 h-36 mx-auto">
-          <!-- Bahu & baju proporsional -->
           <path d="M22,158 C24,134 42,126 70,126 C98,126 116,134 118,158 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="1.8"/>
-          <!-- Leher -->
           <rect x="61" y="114" width="18" height="18" rx="6" fill="#e5b8a6" stroke="${ink}" stroke-width="1.5"/>
-          <!-- Rambut pendek bob belakang -->
           <path d="M37,82 C37,48 50,36 70,36 C90,36 103,48 103,82 C104,102 99,115 92,120 L48,120 C41,115 36,102 37,82 Z" fill="#3b2f2f" stroke="${ink}" stroke-width="1.8"/>
-          <!-- Wajah bulat/oval normal -->
           <ellipse cx="70" cy="90" rx="25" ry="29" fill="#f3d2c3" stroke="${ink}" stroke-width="1.6"/>
-          <!-- Poni pendek rata di dahi -->
           <path d="M45,75 C49,54 91,54 95,75 C84,65 56,65 45,75 Z" fill="#3b2f2f" stroke="${ink}" stroke-width="1.4"/>
-          <!-- Sisi rambut pendek membingkai pipi -->
           <path d="M45,76 C41,92 42,108 49,116 C47,100 48,88 50,78 Z" fill="#3b2f2f"/>
           <path d="M95,76 C99,92 98,108 91,116 C93,100 92,88 90,78 Z" fill="#3b2f2f"/>
           ${brow}
